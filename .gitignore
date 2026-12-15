@@ -1,0 +1,39 @@
+# Composer та залежності
+/vendor/
+composer.phar
+
+# Директорії Yii2, які генеруються автоматично
+/runtime/
+/web/assets/
+
+# Тести (зберігаємо згенеровані артефакти поза репозиторієм)
+phpunit.phar
+/phpunit.xml.local
+/tests/_output/*
+!/tests/_output/.gitkeep
+/tests/_support/_generated/
+
+# Завантажені зображення (перевірте шлях: /uploads/ чи /web/uploads/)
+/uploads/*
+!/uploads/.gitkeep
+
+# Захищені дані та JSON (залишаємо приклади JSON-файлів, але ігноруємо тимчасові/резервні копії)
+/data/*.bak
+/data/*.tmp
+
+# Локальні конфігурації та змінні середовища
+/config/db.php
+.env
+.env.*
+!.env.example
+
+# Середовища розробки, віртуалізація та системні файли
+.idea/
+.vscode/
+nbproject/
+.buildpath
+.project
+.settings/
+/.vagrant/
+.DS_Store
+Thumbs.db
