@@ -14,8 +14,8 @@ phpunit.phar
 /tests/_support/_generated/
 
 # Завантажені зображення (перевірте шлях: /uploads/ чи /web/uploads/)
-/uploads/*
-!/uploads/.gitkeep
+/web/uploads/*
+!/web/uploads/.gitkeep
 
 # Захищені дані та JSON (залишаємо приклади JSON-файлів, але ігноруємо тимчасові/резервні копії)
 /data/*.bak
