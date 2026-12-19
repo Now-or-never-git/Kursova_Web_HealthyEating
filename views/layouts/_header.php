@@ -35,6 +35,25 @@ $items = [
         ],
         'visible' => !Yii::$app->user->isGuest,
     ],
+    [
+        'label' => 'Реєстрація',
+        'url' => ['/site/signup'],
+        'visible' => Yii::$app->user->isGuest,
+    ],
+    [
+        'label' => 'Вхід',
+        'url' => ['/site/login'],
+        'visible' => Yii::$app->user->isGuest,
+    ],
+    [
+        'label' => 'Вихід (' . Html::encode(Yii::$app->user->identity?->username ?? '') . ')',
+        'url' => ['/site/logout'],
+        'linkOptions' => [
+            'data-method' => 'post',
+            'class' => 'nav-link logout',
+        ],
+        'visible' => !Yii::$app->user->isGuest,
+    ],
 ];
 
 ?>

@@ -7,10 +7,11 @@ namespace app\controllers;
 use Yii;
 use app\models\ContactForm;
 use app\models\LoginForm;
+use app\models\SignupForm;
+use yii\base\Security;
 use yii\captcha\CaptchaAction;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
-use yii\base\Security;
 use yii\mail\MailerInterface;
 use yii\web\Controller;
 use yii\web\ErrorAction;
@@ -73,8 +74,6 @@ class SiteController extends Controller
 
     /**
      * Displays homepage.
-     *
-     * @return string
      */
     public function actionIndex(): string
     {
@@ -82,9 +81,30 @@ class SiteController extends Controller
     }
 
     /**
-     * Login action.
-     *
-     * @return Response|string
+     * Реєстрація нового автора.
+     */
+    public function actionSignup(): Response|string
+    {
+        if (!Yii::$app->user->isGuest) {
+            return $this->goHome();
+        }
+
+        $model = new SignupForm();
+
+        if ($model->load($this->request->post()) && $model->signup() !== null) {
+            Yii::$app->session->setFlash(
+                'success',
+                'Реєстрація успішна! Тепер ви можете увійти у свій обліковий запис автора.',
+            );
+
+            return $this->redirect(['site/login']);
+        }
+
+        return $this->render('signup', ['model' => $model]);
+    }
+
+    /**
+     * Вхід автора в систему.
      */
     public function actionLogin(): Response|string
     {
@@ -95,6 +115,11 @@ class SiteController extends Controller
         $model = new LoginForm($this->security);
 
         if ($model->load($this->request->post()) && $model->login()) {
+            Yii::$app->session->setFlash(
+                'success',
+                'Вітаємо, ' . Yii::$app->user->identity->username . '! Ви увійшли як автор.',
+            );
+
             return $this->goBack();
         }
 
@@ -104,21 +129,18 @@ class SiteController extends Controller
     }
 
     /**
-     * Logout action.
-     *
-     * @return Response
+     * Вихід автора із системи.
      */
     public function actionLogout(): Response
     {
         Yii::$app->user->logout();
+        Yii::$app->session->setFlash('info', 'Ви вийшли з облікового запису.');
 
         return $this->goHome();
     }
 
     /**
      * Displays contact page.
-     *
-     * @return Response|string
      */
     public function actionContact(): Response|string
     {
@@ -134,7 +156,7 @@ class SiteController extends Controller
         if ($contact) {
             Yii::$app->session->setFlash(
                 'success',
-                'Thank you for contacting us. We will respond to you as soon as possible.',
+                'Дякуємо за звернення! Ми відповімо вам найближчим часом.',
             );
 
             return $this->refresh();
@@ -145,8 +167,6 @@ class SiteController extends Controller
 
     /**
      * Displays about page.
-     *
-     * @return string
      */
     public function actionAbout(): string
     {
