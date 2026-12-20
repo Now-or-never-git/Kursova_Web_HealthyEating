@@ -14,6 +14,7 @@ use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
+use yii\web\UploadedFile;
 use yii\web\Response;
 use yii\web\ForbiddenHttpException;
 
@@ -43,7 +44,10 @@ class AdminPostController extends Controller
     public function actionIndex(): string
     {
         $searchModel = new PostSearch();
-        $dataProvider = $searchModel->search($this->request->queryParams);
+        $dataProvider = $searchModel->search(
+            $this->request->queryParams,
+            (int) Yii::$app->user->id,
+        );
 
         return $this->render('index', [
             'searchModel' => $searchModel,
@@ -54,8 +58,11 @@ class AdminPostController extends Controller
 
     public function actionView(int $id): string
     {
+        $model = $this->findModel($id);
+        $this->ensureAuthor($model);
+
         return $this->render('view', [
-            'model' => $this->findModel($id),
+            'model' => $model,
         ]);
     }
 
@@ -66,11 +73,19 @@ class AdminPostController extends Controller
 
         if ($this->request->isPost && $model->load($this->request->post())) {
             $model->author_id = (int) Yii::$app->user->id;
+            $model->imageFile = UploadedFile::getInstance($model, 'imageFile');
 
-            if ($model->save()) {
-                $model->saveTags();
-                Yii::$app->session->setFlash('success', 'Статтю успішно створено.');
-                return $this->redirect(['index']);
+            if ($model->validate()) {
+                $uploadedPath = $model->uploadImage();
+                if ($uploadedPath !== false && $model->save(false)) {
+                    $model->saveTags();
+                    Yii::$app->session->setFlash('success', 'Статтю успішно створено.');
+                    return $this->redirect(['index']);
+                }
+
+                if (is_string($uploadedPath)) {
+                    $model->deleteImageFile($uploadedPath);
+                }
             }
         }
 
@@ -86,11 +101,27 @@ class AdminPostController extends Controller
         $model = $this->findModel($id);
         $this->ensureAuthor($model);
         $model->loadTagIds();
+        $oldImage = $model->image;
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            $model->saveTags();
-            Yii::$app->session->setFlash('success', 'Статтю успішно оновлено.');
-            return $this->redirect(['view', 'id' => $model->id]);
+        if ($this->request->isPost && $model->load($this->request->post())) {
+            $model->imageFile = UploadedFile::getInstance($model, 'imageFile');
+
+            if ($model->validate()) {
+                $uploadedPath = $model->uploadImage();
+                if ($uploadedPath !== false && $model->save(false)) {
+                    $model->saveTags();
+                    if (is_string($uploadedPath) && $oldImage !== null && $oldImage !== $uploadedPath) {
+                        $model->deleteImageFile($oldImage);
+                    }
+                    Yii::$app->session->setFlash('success', 'Статтю успішно оновлено.');
+                    return $this->redirect(['view', 'id' => $model->id]);
+                }
+
+                if (is_string($uploadedPath)) {
+                    $model->deleteImageFile($uploadedPath);
+                    $model->image = $oldImage;
+                }
+            }
         }
 
         return $this->render('update', [
@@ -104,8 +135,12 @@ class AdminPostController extends Controller
     {
         $model = $this->findModel($id);
         $this->ensureAuthor($model);
-        $model->delete();
-        Yii::$app->session->setFlash('success', 'Статтю видалено.');
+        $imagePath = $model->image;
+
+        if ($model->delete() !== false) {
+            $model->deleteImageFile($imagePath);
+            Yii::$app->session->setFlash('success', 'Статтю видалено.');
+        }
 
         return $this->redirect(['index']);
     }

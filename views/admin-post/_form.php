@@ -135,7 +135,10 @@ document.querySelectorAll('select[data-tag-select]').forEach((select) => {
 JS, View::POS_READY, 'post-tag-picker');
 ?>
 <div class="post-form">
-    <?php $form = ActiveForm::begin(['id' => 'post-form']); ?>
+    <?php $form = ActiveForm::begin([
+        'id' => 'post-form',
+        'options' => ['enctype' => 'multipart/form-data'],
+    ]); ?>
 
     <?= $form->field($model, 'title')->textInput(['maxlength' => 150, 'placeholder' => 'Від 5 до 150 символів']) ?>
 
@@ -153,8 +156,24 @@ JS, View::POS_READY, 'post-tag-picker');
         'class' => 'form-select d-none',
         'data-tag-select' => '1',
     ]) ?>
+    <?= $form->field($model, 'imageFile')->fileInput([
+        'accept' => '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp',
+    ])->hint('Формати: JPG, JPEG, PNG, WEBP. Максимальний розмір: 5 МБ.') ?>
 
-    <?= $form->field($model, 'content')->textarea(['rows' => 8, 'placeholder' => 'Введіть текст статті...']) ?>
+    <?php if ($model->getImageUrl() !== null): ?>
+        <div class="mb-3">
+            <div class="form-text mb-1">Поточне зображення (залиште поле порожнім, щоб зберегти його):</div>
+            <?= Html::img($model->getImageUrl(), [
+                'alt' => $model->title,
+                'class' => 'img-thumbnail',
+                'style' => 'max-height: 180px;',
+            ]) ?>
+        </div>
+    <?php endif; ?>
+    <?= $form->field($model, 'content')->textarea([
+        'rows' => 8,
+        'placeholder' => 'Введіть текст статті (щонайменше 10 слів)...',
+    ])->hint('Мінімальний обсяг тексту: 10 слів. Абзаци та переноси рядків зберігаються.') ?>
 
     <div class="mt-4 d-flex gap-2">
         <?= Html::submitButton($model->isNewRecord ? 'Опублікувати' : 'Зберегти зміни', ['class' => 'btn btn-success']) ?>

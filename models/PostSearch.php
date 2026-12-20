@@ -24,9 +24,13 @@ class PostSearch extends Model
         ];
     }
 
-    public function search(array $params): ActiveDataProvider
+    public function search(array $params, ?int $authorId = null): ActiveDataProvider
     {
-        $query = Post::find()->with(['category', 'author', 'tags']);
+        $query = Post::find()->with(['category', 'tags']);
+
+        if ($authorId !== null) {
+            $query->andWhere(['author_id' => $authorId]);
+        }
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
