@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace app\models;
 
 use yii\db\ActiveRecord;
@@ -26,27 +28,53 @@ use yii\db\ActiveRecord;
  */
 class Post extends ActiveRecord
 {
-    public static function tableName()
+    /** @var array<int>|string */
+    public $tagIds = [];
+
+    public static function tableName(): string
     {
         return '{{%posts}}';
     }
 
-    public function rules()
+    public function rules(): array
     {
         return [
-            [['title', 'content', 'published_at', 'category_id'], 'required'],
+            [
+                ['title', 'content', 'published_at', 'category_id'],
+                'required',
+                'message' => 'Поле «{attribute}» є обов’язковим для заповнення.',
+            ],
             [['content'], 'string'],
-            [['category_id', 'author_id'], 'integer'],
+            [['category_id'], 'integer'],
+            [['!author_id'], 'required'],
+            [['!author_id'], 'integer'],
+            [['!author_id'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['author_id' => 'id']],
             [['created_at', 'updated_at'], 'safe'],
-            [['published_at'], 'date', 'format' => 'php:Y-m-d'],
-            [['title'], 'string', 'min' => 5, 'max' => 150],
+            [
+                ['published_at'],
+                'date',
+                'format' => 'php:Y-m-d',
+                'message' => 'Дата повинна бути у форматі РРРР-ММ-ДД.',
+            ],
+            [['title'], 'string', 'min' => 5, 'max' => 150, 'encoding' => 'UTF-8'],
             [['image'], 'string', 'max' => 255],
             [['category_id'], 'exist', 'skipOnError' => true, 'targetClass' => Category::class, 'targetAttribute' => ['category_id' => 'id']],
             [['author_id'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['author_id' => 'id']],
+            [
+                'tagIds',
+                'filter',
+                'filter' => static function ($value): array {
+                    if (!is_array($value)) {
+                        return [];
+                    }
+                    return array_values(array_unique(array_filter(array_map('intval', $value))));
+                }
+            ],
+            ['tagIds', 'each', 'rule' => ['exist', 'targetClass' => Tag::class, 'targetAttribute' => 'id']],
         ];
     }
 
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'id' => 'ID',
@@ -56,9 +84,29 @@ class Post extends ActiveRecord
             'published_at' => 'Дата публікації',
             'category_id' => 'Категорія',
             'author_id' => 'Автор',
+            'tagIds' => 'Мітки',
             'created_at' => 'Створено',
             'updated_at' => 'Оновлено',
         ];
+    }
+
+    public function loadTagIds(): void
+    {
+        $this->tagIds = array_map('intval', $this->getTags()->select('id')->column());
+    }
+
+    public function saveTags(): void
+    {
+        PostTag::deleteAll(['post_id' => $this->id]);
+
+        $ids = is_array($this->tagIds) ? $this->tagIds : [];
+        foreach ($ids as $tagId) {
+            $link = new PostTag([
+                'post_id' => (int) $this->id,
+                'tag_id' => (int) $tagId,
+            ]);
+            $link->save(false);
+        }
     }
 
     public function getCategory()
@@ -106,5 +154,9 @@ class Post extends ActiveRecord
         return $this->hasMany(Review::class, ['post_id' => 'id'])
             ->andWhere(['moderation_status' => Review::STATUS_PASSED])
             ->orderBy(['created_at' => SORT_DESC]);
+    }
+    public function isOwnedBy(int|string|null $userId): bool
+    {
+        return $userId !== null && (int) $this->author_id === (int) $userId;
     }
 }
