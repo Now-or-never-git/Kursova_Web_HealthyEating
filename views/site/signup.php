@@ -10,7 +10,8 @@ use yii\bootstrap5\Html;
 use yii\web\View;
 
 $this->title = 'Реєстрація автора';
-$this->params['breadcrumbs'][] = $this->title;
+$this->params['hide_catnav'] = true;
+$this->params['hide_breadcrumbs'] = true;
 
 $eyeIcons = <<<'HTML'
 <svg class="icon-eye" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">

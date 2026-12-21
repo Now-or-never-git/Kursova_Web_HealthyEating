@@ -10,8 +10,6 @@ use yii\widgets\DetailView;
 use yii\helpers\HtmlPurifier;
 
 $this->title = $model->title;
-$this->params['breadcrumbs'][] = ['label' => 'Керування статтями', 'url' => ['index']];
-$this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="admin-post-view">
     <?= $this->render('/admin/_nav') ?>

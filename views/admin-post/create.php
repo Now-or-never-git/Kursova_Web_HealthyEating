@@ -10,8 +10,6 @@ declare(strict_types=1);
 use yii\bootstrap5\Html;
 
 $this->title = 'Нова стаття';
-$this->params['breadcrumbs'][] = ['label' => 'Керування статтями', 'url' => ['index']];
-$this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="admin-post-create">
     <?= $this->render('/admin/_nav') ?>

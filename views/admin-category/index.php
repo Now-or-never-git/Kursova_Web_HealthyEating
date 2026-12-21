@@ -12,7 +12,6 @@ use yii\grid\GridView;
 use yii\helpers\Url;
 
 $this->title = 'Керування категоріями';
-$this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="admin-category-index">
     <?= $this->render('/admin/_nav') ?>

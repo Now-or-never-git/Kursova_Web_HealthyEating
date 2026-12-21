@@ -5,16 +5,17 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use Yii;
-use app\models\ContactForm;
+use app\models\Category;
 use app\models\LoginForm;
+use app\models\Post;
 use app\models\SignupForm;
 use yii\base\Security;
-use yii\captcha\CaptchaAction;
+use yii\data\ActiveDataProvider;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
-use yii\mail\MailerInterface;
 use yii\web\Controller;
 use yii\web\ErrorAction;
+use yii\web\NotFoundHttpException;
 use yii\web\Response;
 
 class SiteController extends Controller
@@ -22,7 +23,6 @@ class SiteController extends Controller
     public function __construct(
         $id,
         $module,
-        private readonly MailerInterface $mailer,
         private readonly Security $security,
         $config = [],
     ) {
@@ -64,20 +64,37 @@ class SiteController extends Controller
             'error' => [
                 'class' => ErrorAction::class,
             ],
-            'captcha' => [
-                'class' => CaptchaAction::class,
-                'fixedVerifyCode' => YII_ENV_TEST ? 'testme' : null,
-                'transparent' => true,
-            ],
         ];
     }
 
     /**
      * Displays homepage.
      */
-    public function actionIndex(): string
+    public function actionIndex(?string $category = null): string
     {
-        return $this->render('index');
+        $query = Post::find()
+            ->with(['category', 'author', 'tags'])
+            ->where(['<=', 'published_at', date('Y-m-d')])
+            ->orderBy(['published_at' => SORT_DESC, 'id' => SORT_DESC]);
+
+        $activeCategory = null;
+        if ($category !== null && $category !== '') {
+            $activeCategory = Category::findOne(['slug' => $category]);
+            if ($activeCategory === null) {
+                throw new NotFoundHttpException('Категорію не знайдено.');
+            }
+            $query->andWhere(['category_id' => $activeCategory->id]);
+        }
+
+        $dataProvider = new ActiveDataProvider([
+            'query' => $query,
+            'pagination' => ['pageSize' => 9, 'forcePageParam' => false],
+        ]);
+
+        return $this->render('index', [
+            'dataProvider' => $dataProvider,
+            'activeCategory' => $activeCategory,
+        ]);
     }
 
     /**
@@ -137,39 +154,5 @@ class SiteController extends Controller
         Yii::$app->session->setFlash('info', 'Ви вийшли з облікового запису.');
 
         return $this->goHome();
-    }
-
-    /**
-     * Displays contact page.
-     */
-    public function actionContact(): Response|string
-    {
-        $model = new ContactForm();
-
-        $contact = $model->load($this->request->post()) && $model->contact(
-            $this->mailer,
-            Yii::$app->params['adminEmail'],
-            Yii::$app->params['senderEmail'],
-            Yii::$app->params['senderName'],
-        );
-
-        if ($contact) {
-            Yii::$app->session->setFlash(
-                'success',
-                'Дякуємо за звернення! Ми відповімо вам найближчим часом.',
-            );
-
-            return $this->refresh();
-        }
-
-        return $this->render('contact', ['model' => $model]);
-    }
-
-    /**
-     * Displays about page.
-     */
-    public function actionAbout(): string
-    {
-        return $this->render('about');
     }
 }

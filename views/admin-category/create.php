@@ -8,8 +8,6 @@ declare(strict_types=1);
 use yii\bootstrap5\Html;
 
 $this->title = 'Нова категорія';
-$this->params['breadcrumbs'][] = ['label' => 'Керування категоріями', 'url' => ['index']];
-$this->params['breadcrumbs'][] = $this->title;
 ?>
 <?= $this->render('/admin/_nav') ?>
 <h1 class="h3 mb-3">

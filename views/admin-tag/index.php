@@ -12,7 +12,6 @@ use yii\grid\GridView;
 use yii\helpers\Url;
 
 $this->title = 'Керування мітками';
-$this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="admin-tag-index">
     <?= $this->render('/admin/_nav') ?>
