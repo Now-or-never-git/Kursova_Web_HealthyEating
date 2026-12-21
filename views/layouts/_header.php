@@ -46,6 +46,11 @@ $items = [
         'visible' => Yii::$app->user->isGuest,
     ],
     [
+        'label' => 'Адмін-панель',
+        'url' => ['/admin-post/index'],
+        'visible' => !Yii::$app->user->isGuest,
+    ],
+    [
         'label' => 'Вихід (' . Html::encode(Yii::$app->user->identity?->username ?? '') . ')',
         'url' => ['/site/logout'],
         'linkOptions' => [
