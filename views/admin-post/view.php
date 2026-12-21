@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 use yii\bootstrap5\Html;
 use yii\widgets\DetailView;
+use yii\helpers\HtmlPurifier;
 
 $this->title = $model->title;
 $this->params['breadcrumbs'][] = ['label' => 'Керування статтями', 'url' => ['index']];
@@ -28,56 +29,58 @@ $this->params['breadcrumbs'][] = $this->title;
         ]) ?>
         <?= Html::endForm() ?>
         <?= Html::a('До списку', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
-</div>
- 
-       <?= DetailView::widget([
-           'model' => $model,
-           'attributes' => [
-               'id',
-               'title',
-               [
-                   'label' => 'Категорія',
-                   'value' => $model->category?->name ?? '—',
-               ],
-               [
-                   'label' => 'Автор',
-                   'value' => $model->author?->username ?? '—',
-               ],
-               [
-                   'label' => 'Мітки',
-                   'format' => 'raw',
-                   'value' => static function () use ($model): string {
-                      if (empty($model->tags)) {
-                          return '—';
-                      }
-                      return implode(' ', array_map(
-                          static fn($tag) => Html::tag('span', '#' . Html::encode($tag->name), ['class' => 'badge text-bg-secondary']),
-                          $model->tags
-                      ));
-                  },
-               ],
-               'published_at',
-               [
-                   'attribute' => 'content',
-                   'format' => 'raw',
-                   'value' => nl2br(Html::encode($model->content)),
-               ],
-               [
-                   'attribute' => 'image',
-                   'format' => 'raw',
-                   'value' => static function () use ($model): string {
-                      if ($model->getImageUrl() === null) {
-                          return '<span class="text-body-secondary">Зображення не завантажено</span>';
-                      }
-                      return Html::img($model->getImageUrl(), [
-                          'alt' => $model->title,
-                          'class' => 'img-fluid rounded border',
-                          'style' => 'max-height: 300px;',
-                      ]);
-                  },
-               ],
-               'created_at',
-               'updated_at',
-           ],
-       ]) ?>
+    </div>
+
+    <?= DetailView::widget([
+        'model' => $model,
+        'attributes' => [
+            'id',
+            'title',
+            [
+                'label' => 'Категорія',
+                'value' => $model->category?->name ?? '—',
+            ],
+            [
+                'label' => 'Автор',
+                'value' => $model->author?->username ?? '—',
+            ],
+            [
+                'label' => 'Мітки',
+                'format' => 'raw',
+                'value' => static function () use ($model): string {
+                if (empty($model->tags)) {
+                    return '—';
+                }
+                return implode(' ', array_map(
+                    static fn($tag) => Html::tag('span', '#' . Html::encode($tag->name), ['class' => 'badge text-bg-secondary']),
+                    $model->tags
+                ));
+            },
+            ],
+            'published_at',
+            [
+                'attribute' => 'content',
+                'format' => 'raw',
+                'value' => nl2br(HtmlPurifier::process($model->content, [
+                    'HTML.Allowed' => 'p,br,strong,b,em,i,ul,ol,li',
+                ])),
+            ],
+            [
+                'attribute' => 'image',
+                'format' => 'raw',
+                'value' => static function () use ($model): string {
+                if ($model->getImageUrl() === null) {
+                    return '<span class="text-body-secondary">Зображення не завантажено</span>';
+                }
+                return Html::img($model->getImageUrl(), [
+                    'alt' => $model->title,
+                    'class' => 'img-fluid rounded border',
+                    'style' => 'max-height: 300px;',
+                ]);
+            },
+            ],
+            'created_at',
+            'updated_at',
+        ],
+    ]) ?>
 </div>
