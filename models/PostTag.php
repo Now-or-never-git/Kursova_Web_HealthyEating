@@ -5,106 +5,45 @@ namespace app\models;
 use yii\db\ActiveRecord;
 
 /**
- * @property int $id
- * @property string $title
- * @property string $content
- * @property string|null $image
- * @property string $published_at
- * @property int $category_id
- * @property int $author_id
- * @property string $created_at
- * @property string $updated_at
+ * @property int $post_id
+ * @property int $tag_id
  *
- * @property Category $category
- * @property User $author
- * @property PostTag[] $postTags
- * @property Tag[] $tags
- * @property Comment[] $comments
- * @property Comment[] $rootComments
- * @property Review[] $reviews
- * @property Review[] $approvedReviews
+ * @property Post $post
+ * @property Tag $tag
  */
-class Post extends ActiveRecord
+class PostTag extends ActiveRecord
 {
     public static function tableName()
     {
-        return '{{%posts}}';
+        return '{{%post_tags}}';
     }
 
     public function rules()
     {
         return [
-            [['title', 'content', 'published_at', 'category_id'], 'required'],
-            [['content'], 'string'],
-            [['category_id', 'author_id'], 'integer'],
-            [['created_at', 'updated_at'], 'safe'],
-            [['published_at'], 'date', 'format' => 'php:Y-m-d'],
-            [['title'], 'string', 'min' => 5, 'max' => 150],
-            [['image'], 'string', 'max' => 255],
-            [['category_id'], 'exist', 'skipOnError' => true, 'targetClass' => Category::class, 'targetAttribute' => ['category_id' => 'id']],
-            [['author_id'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['author_id' => 'id']],
+            [['post_id', 'tag_id'], 'required'],
+            [['post_id', 'tag_id'], 'integer'],
+            [['post_id', 'tag_id'], 'unique', 'targetAttribute' => ['post_id', 'tag_id']],
+            [['post_id'], 'exist', 'skipOnError' => true, 'targetClass' => Post::class, 'targetAttribute' => ['post_id' => 'id']],
+            [['tag_id'], 'exist', 'skipOnError' => true, 'targetClass' => Tag::class, 'targetAttribute' => ['tag_id' => 'id']],
         ];
     }
 
     public function attributeLabels()
     {
         return [
-            'id' => 'ID',
-            'title' => 'Заголовок статті',
-            'content' => 'Текст публікації',
-            'image' => 'Зображення',
-            'published_at' => 'Дата публікації',
-            'category_id' => 'Категорія',
-            'author_id' => 'Автор',
-            'created_at' => 'Створено',
-            'updated_at' => 'Оновлено',
+            'post_id' => 'Стаття',
+            'tag_id' => 'Мітка',
         ];
     }
 
-    public function getCategory()
+    public function getPost()
     {
-        return $this->hasOne(Category::class, ['id' => 'category_id']);
+        return $this->hasOne(Post::class, ['id' => 'post_id']);
     }
 
-    public function getAuthor()
+    public function getTag()
     {
-        return $this->hasOne(User::class, ['id' => 'author_id']);
-    }
-
-    public function getPostTags()
-    {
-        return $this->hasMany(PostTag::class, ['post_id' => 'id']);
-    }
-
-    public function getTags()
-    {
-        return $this->hasMany(Tag::class, ['id' => 'tag_id'])
-            ->viaTable('{{%post_tags}}', ['post_id' => 'id']);
-    }
-
-    public function getComments()
-    {
-        return $this->hasMany(Comment::class, ['post_id' => 'id'])
-            ->orderBy(['created_at' => SORT_ASC]);
-    }
-
-    public function getRootComments()
-    {
-        return $this->hasMany(Comment::class, ['post_id' => 'id'])
-            ->andWhere(['parent_id' => null])
-            ->orderBy(['created_at' => SORT_ASC]);
-    }
-
-    public function getReviews()
-    {
-        return $this->hasMany(Review::class, ['post_id' => 'id'])
-            ->orderBy(['created_at' => SORT_DESC]);
-    }
-
-    public function getApprovedReviews()
-    {
-        return $this->hasMany(Review::class, ['post_id' => 'id'])
-            ->andWhere(['moderation_status' => Review::STATUS_PASSED])
-            ->orderBy(['created_at' => SORT_DESC]);
+        return $this->hasOne(Tag::class, ['id' => 'tag_id']);
     }
 }
