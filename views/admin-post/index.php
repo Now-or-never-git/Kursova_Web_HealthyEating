@@ -29,9 +29,25 @@ $this->params['breadcrumbs'][] = $this->title;
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
+        'emptyText' => 'У вас ще немає жодної статті.',
         'tableOptions' => ['class' => 'table table-striped table-bordered align-middle'],
         'columns' => [
             'id',
+            [
+                'label' => 'Фото',
+                'format' => 'raw',
+                'contentOptions' => ['style' => 'width: 76px;'],
+                'value' => static function (Post $model): string {
+                        if ($model->getImageUrl() === null) {
+                            return '<span class="text-body-secondary small">—</span>';
+                        }
+                        return Html::img($model->getImageUrl(), [
+                            'alt' => $model->title,
+                            'class' => 'rounded object-fit-cover',
+                            'style' => 'width: 60px; height: 42px;',
+                        ]);
+                    },
+            ],
             'title',
             [
                 'attribute' => 'category_id',
@@ -58,16 +74,8 @@ $this->params['breadcrumbs'][] = $this->title;
                 'label' => 'Дата публікації',
             ],
             [
-                'label' => 'Автор',
-                'value' => static fn(Post $model): string => $model->author?->username ?? '—',
-            ],
-            [
                 'class' => ActionColumn::class,
                 'urlCreator' => static fn(string $action, Post $model): string => Url::toRoute([$action, 'id' => $model->id]),
-                'visibleButtons' => [
-                    'update' => static fn(Post $model): bool => $model->isOwnedBy(Yii::$app->user->id),
-                    'delete' => static fn(Post $model): bool => $model->isOwnedBy(Yii::$app->user->id),
-                ],
             ],
         ],
     ]) ?>

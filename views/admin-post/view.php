@@ -19,18 +19,14 @@ $this->params['breadcrumbs'][] = $this->title;
         <?= Html::encode($this->title) ?>
     </h1>
 
-    <div class="d-flex gap-2 align-items-center mb-3">
-        <?php if ($model->isOwnedBy(Yii::$app->user->id)): ?>
-            <?= Html::a('Редагувати', ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?>
-            <?= Html::beginForm(['delete', 'id' => $model->id], 'post', ['class' => 'd-inline']) ?>
-            <?= Html::submitButton('Видалити', [
-                'class' => 'btn btn-danger',
-                'data-confirm' => 'Ви впевнені, що хочете видалити цю статтю?',
-            ]) ?>
-            <?= Html::endForm() ?>
-        <?php else: ?>
-            <span class="badge text-bg-light border text-body-secondary">Чужа стаття — лише перегляд</span>
-        <?php endif; ?>
+    <div class="d-flex gap-2 mb-3">
+        <?= Html::a('Редагувати', ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?>
+        <?= Html::beginForm(['delete', 'id' => $model->id], 'post', ['class' => 'd-inline']) ?>
+        <?= Html::submitButton('Видалити', [
+            'class' => 'btn btn-danger',
+            'data-confirm' => 'Ви впевнені, що хочете видалити цю статтю?',
+        ]) ?>
+        <?= Html::endForm() ?>
         <?= Html::a('До списку', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
 </div>
  
@@ -51,20 +47,34 @@ $this->params['breadcrumbs'][] = $this->title;
                    'label' => 'Мітки',
                    'format' => 'raw',
                    'value' => static function () use ($model): string {
-                  if (empty($model->tags)) {
-                      return '—';
-                  }
-                  return implode(' ', array_map(
-                      static fn($tag) => Html::tag('span', '#' . Html::encode($tag->name), ['class' => 'badge text-bg-secondary']),
-                      $model->tags
-                  ));
-              },
+                      if (empty($model->tags)) {
+                          return '—';
+                      }
+                      return implode(' ', array_map(
+                          static fn($tag) => Html::tag('span', '#' . Html::encode($tag->name), ['class' => 'badge text-bg-secondary']),
+                          $model->tags
+                      ));
+                  },
                ],
                'published_at',
                [
                    'attribute' => 'content',
                    'format' => 'raw',
                    'value' => nl2br(Html::encode($model->content)),
+               ],
+               [
+                   'attribute' => 'image',
+                   'format' => 'raw',
+                   'value' => static function () use ($model): string {
+                      if ($model->getImageUrl() === null) {
+                          return '<span class="text-body-secondary">Зображення не завантажено</span>';
+                      }
+                      return Html::img($model->getImageUrl(), [
+                          'alt' => $model->title,
+                          'class' => 'img-fluid rounded border',
+                          'style' => 'max-height: 300px;',
+                      ]);
+                  },
                ],
                'created_at',
                'updated_at',
