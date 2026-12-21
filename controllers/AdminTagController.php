@@ -39,7 +39,10 @@ class AdminTagController extends Controller
     public function actionIndex(): string
     {
         $dataProvider = new ActiveDataProvider([
-            'query' => Tag::find()->orderBy(['name' => SORT_ASC]),
+            'query' => Tag::find(),
+            'sort' => [
+                'defaultOrder' => ['name' => SORT_ASC],
+            ],
             'pagination' => ['pageSize' => 20],
         ]);
 

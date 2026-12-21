@@ -40,7 +40,10 @@ class AdminCategoryController extends Controller
     public function actionIndex(): string
     {
         $dataProvider = new ActiveDataProvider([
-            'query' => Category::find()->orderBy(['name' => SORT_ASC]),
+            'query' => Category::find(),
+            'sort' => [
+                'defaultOrder' => ['name' => SORT_ASC],
+            ],
             'pagination' => ['pageSize' => 20],
         ]);
 

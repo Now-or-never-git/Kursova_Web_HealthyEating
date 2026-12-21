@@ -31,7 +31,10 @@ $this->title = 'Керування статтями';
         'emptyText' => 'У вас ще немає жодної статті.',
         'tableOptions' => ['class' => 'table table-striped table-bordered align-middle'],
         'columns' => [
-            'id',
+            [
+                'attribute' => 'id',
+                'headerOptions' => ['style' => 'width: 72px;'],
+            ],
             [
                 'label' => 'Фото',
                 'format' => 'raw',
@@ -74,6 +77,8 @@ $this->title = 'Керування статтями';
             ],
             [
                 'class' => ActionColumn::class,
+                'headerOptions' => ['style' => 'width: 84px;'],
+                'contentOptions' => ['class' => 'text-nowrap text-center'],
                 'urlCreator' => static fn(string $action, Post $model): string => Url::toRoute([$action, 'id' => $model->id]),
             ],
         ],
