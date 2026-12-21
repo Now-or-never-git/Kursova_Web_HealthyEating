@@ -33,7 +33,12 @@ class LoginForm extends Model
     public function rules(): array
     {
         return [
-            [['username', 'password'], 'required'],
+            ['username', 'trim'],
+            [
+                ['username', 'password'],
+                'required',
+                'message' => 'Поле «{attribute}» є обов’язковим для заповнення.',
+            ],
             ['rememberMe', 'boolean'],
             ['password', 'validatePassword'],
         ];
