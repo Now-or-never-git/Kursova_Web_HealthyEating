@@ -8,6 +8,8 @@ use Yii;
 use yii\db\ActiveRecord;
 use yii\helpers\FileHelper;
 use yii\web\UploadedFile;
+use yii\helpers\HtmlPurifier;
+use RuntimeException;
 
 /**
  * @property int $id
@@ -48,7 +50,9 @@ class Post extends ActiveRecord
     public function rules(): array
     {
         return [
+            ['title', 'filter', 'filter' => [self::class, 'sanitizeTitle']],
             ['title', 'filter', 'filter' => [self::class, 'normalizeTitle']],
+            ['content', 'filter', 'filter' => [self::class, 'sanitizeContent']],
             ['content', 'filter', 'filter' => [self::class, 'normalizeContent']],
 
             [
@@ -259,10 +263,11 @@ class Post extends ActiveRecord
                 'post_id' => (int) $this->id,
                 'tag_id' => (int) $tagId,
             ]);
-            $link->save(false);
+            if (!$link->save(false)) {
+                throw new RuntimeException('Не вдалося зберегти зв’язок статті з міткою.');
+            }
         }
     }
-
     public function getCategory()
     {
         return $this->hasOne(Category::class, ['id' => 'category_id']);
@@ -308,5 +313,17 @@ class Post extends ActiveRecord
         return $this->hasMany(Review::class, ['post_id' => 'id'])
             ->andWhere(['moderation_status' => Review::STATUS_PASSED])
             ->orderBy(['created_at' => SORT_DESC]);
+    }
+    public static function sanitizeTitle($value): string
+    {
+        return HtmlPurifier::process((string) $value, [
+            'HTML.Allowed' => '',
+        ]);
+    }
+    public static function sanitizeContent($value): string
+    {
+        return HtmlPurifier::process((string) $value, [
+            'HTML.Allowed' => 'p,br,strong,b,em,i,ul,ol,li',
+        ]);
     }
 }

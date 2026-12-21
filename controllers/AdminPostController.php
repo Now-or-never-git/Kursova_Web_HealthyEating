@@ -75,17 +75,39 @@ class AdminPostController extends Controller
             $model->author_id = (int) Yii::$app->user->id;
             $model->imageFile = UploadedFile::getInstance($model, 'imageFile');
 
-            if ($model->validate()) {
-                $uploadedPath = $model->uploadImage();
-                if ($uploadedPath !== false && $model->save(false)) {
-                    $model->saveTags();
-                    Yii::$app->session->setFlash('success', 'Статтю успішно створено.');
-                    return $this->redirect(['index']);
-                }
+            $transaction = Yii::$app->db->beginTransaction();
+            $uploadedPath = null;
 
+            try {
+                if (!$model->validate()) {
+                    $transaction->rollBack();
+                } else {
+                    $uploadedPath = $model->uploadImage();
+
+                    if ($uploadedPath === false || !$model->save(false)) {
+                        $transaction->rollBack();
+                        if (is_string($uploadedPath)) {
+                            $model->deleteImageFile($uploadedPath);
+                            $model->image = null;
+                        }
+                    } else {
+                        $model->saveTags();
+                        $transaction->commit();
+
+                        Yii::$app->session->setFlash('success', 'Статтю успішно створено.');
+                        return $this->redirect(['index']);
+                    }
+                }
+            } catch (Throwable $e) {
+                if ($transaction->isActive) {
+                    $transaction->rollBack();
+                }
                 if (is_string($uploadedPath)) {
                     $model->deleteImageFile($uploadedPath);
+                    $model->image = null;
                 }
+                Yii::error($e->getMessage(), __METHOD__);
+                Yii::$app->session->setFlash('error', 'Не вдалося зберегти статтю. Усі зміни скасовано.');
             }
         }
 
@@ -106,21 +128,43 @@ class AdminPostController extends Controller
         if ($this->request->isPost && $model->load($this->request->post())) {
             $model->imageFile = UploadedFile::getInstance($model, 'imageFile');
 
-            if ($model->validate()) {
-                $uploadedPath = $model->uploadImage();
-                if ($uploadedPath !== false && $model->save(false)) {
-                    $model->saveTags();
-                    if (is_string($uploadedPath) && $oldImage !== null && $oldImage !== $uploadedPath) {
-                        $model->deleteImageFile($oldImage);
-                    }
-                    Yii::$app->session->setFlash('success', 'Статтю успішно оновлено.');
-                    return $this->redirect(['view', 'id' => $model->id]);
-                }
+            $transaction = Yii::$app->db->beginTransaction();
+            $uploadedPath = null;
 
+            try {
+                if (!$model->validate()) {
+                    $transaction->rollBack();
+                } else {
+                    $uploadedPath = $model->uploadImage();
+
+                    if ($uploadedPath === false || !$model->save(false)) {
+                        $transaction->rollBack();
+                        if (is_string($uploadedPath)) {
+                            $model->deleteImageFile($uploadedPath);
+                            $model->image = $oldImage;
+                        }
+                    } else {
+                        $model->saveTags();
+                        $transaction->commit();
+
+                        if (is_string($uploadedPath) && $oldImage !== null && $oldImage !== $uploadedPath) {
+                            $model->deleteImageFile($oldImage);
+                        }
+
+                        Yii::$app->session->setFlash('success', 'Статтю успішно оновлено.');
+                        return $this->redirect(['view', 'id' => $model->id]);
+                    }
+                }
+            } catch (Throwable $e) {
+                if ($transaction->isActive) {
+                    $transaction->rollBack();
+                }
                 if (is_string($uploadedPath)) {
                     $model->deleteImageFile($uploadedPath);
                     $model->image = $oldImage;
                 }
+                Yii::error($e->getMessage(), __METHOD__);
+                Yii::$app->session->setFlash('error', 'Не вдалося оновити статтю. Усі зміни скасовано.');
             }
         }
 
