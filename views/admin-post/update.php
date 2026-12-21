@@ -10,9 +10,6 @@ declare(strict_types=1);
 use yii\bootstrap5\Html;
 
 $this->title = 'Редагування: ' . $model->title;
-$this->params['breadcrumbs'][] = ['label' => 'Керування статтями', 'url' => ['index']];
-$this->params['breadcrumbs'][] = ['label' => $model->title, 'url' => ['view', 'id' => $model->id]];
-$this->params['breadcrumbs'][] = 'Редагування';
 ?>
 <div class="admin-post-update">
     <?= $this->render('/admin/_nav') ?>

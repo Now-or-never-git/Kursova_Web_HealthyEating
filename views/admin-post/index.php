@@ -14,7 +14,6 @@ use yii\grid\GridView;
 use yii\helpers\Url;
 
 $this->title = 'Керування статтями';
-$this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="admin-post-index">
     <?= $this->render('/admin/_nav') ?>

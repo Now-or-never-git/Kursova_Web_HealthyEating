@@ -8,8 +8,6 @@ declare(strict_types=1);
 use yii\bootstrap5\Html;
 
 $this->title = 'Редагування мітки: ' . $model->name;
-$this->params['breadcrumbs'][] = ['label' => 'Керування мітками', 'url' => ['index']];
-$this->params['breadcrumbs'][] = 'Редагування';
 ?>
 <?= $this->render('/admin/_nav') ?>
 <h1 class="h3 mb-3">

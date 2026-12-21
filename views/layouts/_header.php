@@ -8,31 +8,13 @@ use yii\bootstrap5\Nav;
 use yii\bootstrap5\NavBar;
 use yii\helpers\Html;
 
+$username = Html::encode(Yii::$app->user->identity?->username ?? '');
+
 $items = [
+    ['label' => 'Головна', 'url' => ['/site/index']],
     [
-        'label' => 'Home',
-        'url' => ['/site/index'],
-    ],
-    [
-        'label' => 'About',
-        'url' => ['/site/about'],
-    ],
-    [
-        'label' => 'Contact',
-        'url' => ['/site/contact'],
-    ],
-    [
-        'label' => 'Login',
-        'url' => ['/site/login'],
-        'visible' => Yii::$app->user->isGuest,
-    ],
-    [
-        'label' => 'Logout (' . Html::encode(Yii::$app->user->identity?->username ?? '') . ')',
-        'url' => ['/site/logout'],
-        'linkOptions' => [
-            'data-method' => 'post',
-            'class' => 'nav-link logout',
-        ],
+        'label' => 'Адмін-панель',
+        'url' => ['/admin-post/index'],
         'visible' => !Yii::$app->user->isGuest,
     ],
     [
@@ -43,47 +25,34 @@ $items = [
     [
         'label' => 'Вхід',
         'url' => ['/site/login'],
+        'linkOptions' => ['class' => 'nav-link he-nav-cta'],
         'visible' => Yii::$app->user->isGuest,
     ],
     [
-        'label' => 'Адмін-панель',
-        'url' => ['/admin-post/index'],
-        'visible' => !Yii::$app->user->isGuest,
-    ],
-    [
-        'label' => 'Вихід (' . Html::encode(Yii::$app->user->identity?->username ?? '') . ')',
+        'label' => 'Вихід (' . $username . ')',
         'url' => ['/site/logout'],
-        'linkOptions' => [
-            'data-method' => 'post',
-            'class' => 'nav-link logout',
-        ],
+        'linkOptions' => ['data-method' => 'post', 'class' => 'nav-link logout'],
         'visible' => !Yii::$app->user->isGuest,
     ],
 ];
 
 ?>
-<header id="header">
-    <?php NavBar::begin(
-        [
-            'brandLabel' => Yii::$app->name,
-            'brandUrl' => Yii::$app->homeUrl,
-            'options' => ['class' => 'navbar-expand-md navbar-dark bg-dark fixed-top']
-        ],
-    ) ?>
-    <?= Nav::widget(
-        [
-            'options' => ['class' => 'navbar-nav me-auto'],
-            'encodeLabels' => false,
-            'items' => $items,
-        ],
-    ) ?>
-    <?= Html::button(
-        '&#127769;',
-        [
-            'id' => 'theme-toggle',
-            'class' => 'btn btn-link nav-link fs-5',
-            'aria-label' => 'Switch to dark mode',
-        ],
-    ) ?>
+<header id="header" class="he-header sticky-top">
+    <?php NavBar::begin([
+        'brandLabel' => '<span class="he-brand-mark" aria-hidden="true">&#127823;</span>'
+            . '<span class="he-brand-text">' . Html::encode(Yii::$app->name) . '</span>',
+        'brandUrl' => Yii::$app->homeUrl,
+        'options' => ['class' => 'navbar-expand-lg he-navbar'],
+        'innerContainerOptions' => ['class' => 'container'],
+    ]) ?>
+    <?= Nav::widget([
+        'options' => ['class' => 'navbar-nav ms-auto align-items-lg-center'],
+        'items' => $items,
+    ]) ?>
+    <?= Html::button('&#127769;', [
+        'id' => 'theme-toggle',
+        'class' => 'btn he-theme-toggle ms-lg-2',
+        'aria-label' => 'Увімкнути темну тему',
+    ]) ?>
     <?php NavBar::end() ?>
 </header>

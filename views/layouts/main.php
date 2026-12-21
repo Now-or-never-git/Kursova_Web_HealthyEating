@@ -18,15 +18,24 @@ $this->render('_head');
     <?php $this->head() ?>
     <title><?= Html::encode($this->title) ?></title>
 </head>
-<body class="d-flex flex-column h-100">
+<body class="he-body d-flex flex-column h-100">
 <?php $this->beginBody() ?>
 
-<?= $this->render('_header') ?>
+<a class="visually-hidden-focusable he-skip" href="#main">Перейти до змісту</a>
 
-<main id="main" class="flex-grow-1" role="main">
+<?= $this->render('_header') ?>
+<?php
+// Смуга категорій потрібна лише публічній частині: ховаємо її в адмінці та там, де задано прапорець.
+$isAdmin = str_starts_with((string) Yii::$app->controller?->id, 'admin-');
+?>
+<?php if (!$isAdmin && empty($this->params['hide_catnav'])): ?>
+    <?= $this->render('_categories_nav') ?>
+<?php endif ?>
+
+<main id="main" class="he-main flex-grow-1" role="main">
     <div class="container">
-        <?php if (!empty($this->params['breadcrumbs'])): ?>
-            <?= Breadcrumbs::widget(['links' => $this->params['breadcrumbs']]) ?>
+        <?php if (!empty($this->params['breadcrumbs']) && empty($this->params['hide_breadcrumbs'])): ?>
+            <?= Breadcrumbs::widget(['links' => $this->params['breadcrumbs'], 'options' => ['class' => 'he-breadcrumbs']]) ?>
         <?php endif ?>
         <?= Alert::widget() ?>
         <?= $content ?>
