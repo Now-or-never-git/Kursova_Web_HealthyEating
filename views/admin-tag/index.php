@@ -27,7 +27,10 @@ $this->title = 'Керування мітками';
         'dataProvider' => $dataProvider,
         'tableOptions' => ['class' => 'table table-striped table-bordered align-middle'],
         'columns' => [
-            'id',
+            [
+                'attribute' => 'id',
+                'headerOptions' => ['style' => 'width: 72px;'],
+            ],
             'name',
             'slug',
             [
@@ -37,6 +40,8 @@ $this->title = 'Керування мітками';
             [
                 'class' => ActionColumn::class,
                 'template' => '{update} {delete}',
+                'headerOptions' => ['style' => 'width: 84px;'],
+                'contentOptions' => ['class' => 'text-nowrap text-center'],
                 'urlCreator' => static fn(string $action, Tag $model): string => Url::toRoute([$action, 'id' => $model->id]),
             ],
         ],
