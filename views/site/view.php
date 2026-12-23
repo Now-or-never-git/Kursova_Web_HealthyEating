@@ -44,11 +44,7 @@ $this->params['meta_description'] = mb_strimwidth($paragraphs[0] ?? '', 0, 160, 
 
     <?php if ($model->tags): ?>
         <footer class="he-post-tags">
-            <ul class="he-tags">
-                <?php foreach ($model->tags as $tag): ?>
-                    <li>#<?= Html::encode($tag->name) ?></li>
-                <?php endforeach ?>
-            </ul>
+            <?= $this->render('_tags', ['tags' => $model->tags]) ?>
         </footer>
     <?php endif ?>
 </article>

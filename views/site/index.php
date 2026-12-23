@@ -5,6 +5,7 @@ declare(strict_types=1);
 /**
  * @var yii\web\View $this
  * @var yii\data\ActiveDataProvider $dataProvider
+ * @var bool $hasFilters
  */
 
 use yii\helpers\Html;
@@ -34,10 +35,14 @@ $isFirstPage = $dataProvider->getPagination()->getPage() === 0;
         </header>
     <?php endif ?>
 
+    <?= $this->render('_filter') ?>
+
     <section id="articles">
         <?= $this->render('_posts_list', [
             'dataProvider' => $dataProvider,
-            'emptyText' => 'Статей ще немає. Зазирніть пізніше!',
+            'emptyText' => $hasFilters
+                ? 'За вашим запитом нічого не знайдено. Спробуйте змінити або скинути фільтри.'
+                : 'Статей ще немає. Зазирніть пізніше!',
         ]) ?>
     </section>
 </div>

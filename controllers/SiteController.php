@@ -8,7 +8,9 @@ use Yii;
 use app\models\Category;
 use app\models\LoginForm;
 use app\models\Post;
+use app\models\PostTag;
 use app\models\SignupForm;
+use app\models\Tag;
 use yii\base\Security;
 use yii\data\ActiveDataProvider;
 use yii\db\ActiveQuery;
@@ -70,11 +72,34 @@ class SiteController extends Controller
 
     /**
      * Головна сторінка: стрічка останніх опублікованих статей.
+     * Підтримує пошук і фільтри з адреси: q (частина назви), category[] і tag[] (slug-и).
+     * Усередині групи діє «або»: стаття підходить, якщо має хоча б одну з обраних
+     * категорій / міток. Невідомий slug просто дає порожній результат.
      */
-    public function actionIndex(): string
+    public function actionIndex(?string $q = null): string
     {
+        $q = trim((string) $q);
+        $categories = $this->getSlugList('category');
+        $tags = $this->getSlugList('tag');
+
+        $query = $this->findPublishedPosts();
+        if ($q !== '') {
+            $query->andWhere(['like', 'title', $q]);
+        }
+        if ($categories !== []) {
+            $query->andWhere(['category_id' => Category::find()->select('id')->where(['slug' => $categories])]);
+        }
+        if ($tags !== []) {
+            $query->andWhere([
+                'id' => PostTag::find()->select('post_id')->where([
+                    'tag_id' => Tag::find()->select('id')->where(['slug' => $tags]),
+                ]),
+            ]);
+        }
+
         return $this->render('index', [
-            'dataProvider' => $this->createPostsProvider($this->findPublishedPosts()),
+            'dataProvider' => $this->createPostsProvider($query),
+            'hasFilters' => $q !== '' || $categories !== [] || $tags !== [],
         ]);
     }
 
@@ -166,6 +191,21 @@ class SiteController extends Controller
         Yii::$app->session->setFlash('info', 'Ви вийшли з облікового запису.');
 
         return $this->goHome();
+    }
+
+    /**
+     * Читає з GET параметр-масив slug-ів (напр. tag[]): лише непорожні рядки без повторів.
+     *
+     * @return string[]
+     */
+    private function getSlugList(string $param): array
+    {
+        $values = array_filter((array) $this->request->get($param), 'is_string');
+
+        return array_values(array_unique(array_filter(
+            array_map('trim', $values),
+            static fn(string $slug): bool => $slug !== '',
+        )));
     }
 
     /**
