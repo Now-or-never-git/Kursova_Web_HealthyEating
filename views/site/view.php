@@ -47,4 +47,5 @@ $this->params['meta_description'] = mb_strimwidth($paragraphs[0] ?? '', 0, 160, 
             <?= $this->render('_tags', ['tags' => $model->tags]) ?>
         </footer>
     <?php endif ?>
+    <?= $this->render('_share', ['model' => $model]) ?>
 </article>

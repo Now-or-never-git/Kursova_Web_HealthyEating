@@ -587,6 +587,28 @@ a { text-underline-offset: 3px; }
 .he-dd-item .form-check-input { margin: 0; flex-shrink: 0; cursor: pointer; }
 .he-dd-item .form-check-input:checked { background-color: var(--he-green-700); border-color: var(--he-green-700); }
 
+.he-share { max-width: 44rem; margin: 2rem auto 0; padding-top: 1.5rem; border-top: 1px solid var(--he-line); display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.he-share-label { font-weight: 800; margin-right: .25rem; }
+.he-share-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 1.35rem;
+    text-decoration: none;
+    box-shadow: var(--he-shadow);
+    transition: transform .15s, filter .15s;
+}
+.he-share-btn:hover, .he-share-btn:focus { color: #fff; transform: translateY(-3px); filter: brightness(1.1); }
+.he-share-btn--facebook { background: #1877f2; }
+.he-share-btn--x { background: #111; }
+.he-share-btn--telegram { background: #229ed9; }
+[data-bs-theme="dark"] .he-share-btn--x { background: #fff; color: #111; }
+[data-bs-theme="dark"] .he-share-btn--x:hover { color: #111; }
+
 /* ---------- Адаптивність ---------- */
 @media (max-width: 991.98px) {
     .he-grid { grid-template-columns: repeat(2, 1fr); }
@@ -605,6 +627,7 @@ a { text-underline-offset: 3px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .he-share-btn { transition: none; }
     .he-card, .he-card-media img, .he-chip { transition: none; }
     .he-card:hover { transform: none; }
 }
