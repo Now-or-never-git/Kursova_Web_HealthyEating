@@ -56,6 +56,7 @@ $config = [
             'rules' => [
                 '' => 'site/index',
                 'category/<slug:[\w-]+>' => 'site/category',
+                'post/<id:\d+>' => 'site/view',
                 'admin' => 'admin-post/index',
                 'admin/posts' => 'admin-post/index',
                 'admin/posts/<action:[\w-]+>/<id:\d+>' => 'admin-post/<action>',

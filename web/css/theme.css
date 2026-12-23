@@ -541,6 +541,15 @@ a { text-underline-offset: 3px; }
     color: #95d5b2;
 }
 
+/* ---------- Сторінка статті ---------- */
+.he-post-head { max-width: 44rem; margin: 0 auto 1.5rem; }
+.he-post-head h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); margin: .75rem 0 .5rem; }
+.he-post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.he-post-cover { max-width: 56rem; margin: 0 auto 2rem; }
+.he-post-cover img { width: 100%; max-height: 28rem; object-fit: cover; border-radius: var(--he-radius); box-shadow: var(--he-shadow); }
+.he-post-tags { max-width: 44rem; margin: 2rem auto 0; }
+.he-post-tags .he-tags { padding-top: 0; }
+
 /* ---------- Адаптивність ---------- */
 @media (max-width: 991.98px) {
     .he-grid { grid-template-columns: repeat(2, 1fr); }

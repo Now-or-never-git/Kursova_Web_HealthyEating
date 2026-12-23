@@ -21,7 +21,10 @@ $posts = $dataProvider->getModels();
 
 <div class="he-grid">
     <?php foreach ($posts as $post): ?>
-        <?= $this->render('_post_card', ['model' => $post]) ?>
+        <?= $this->render('_post_card', [
+            'model' => $post,
+            'url' => ['/site/view', 'id' => $post->id],
+        ]) ?>
     <?php endforeach ?>
 </div>
 

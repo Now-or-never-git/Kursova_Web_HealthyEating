@@ -314,6 +314,22 @@ class Post extends ActiveRecord
             ->andWhere(['moderation_status' => Review::STATUS_PASSED])
             ->orderBy(['created_at' => SORT_DESC]);
     }
+
+    /**
+     * Текст статті як масив абзаців у вигляді простого тексту (без HTML-тегів).
+     * Для безпечного виводу в шаблоні: кожен абзац виводиться через Html::encode().
+     *
+     * @return string[]
+     */
+    public function getContentParagraphs(): array
+    {
+        $text = preg_replace('~</\s*(?:p|li)\s*>|<\s*br\s*/?>~i', "\n\n", (string) $this->content) ?? '';
+        $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $paragraphs = preg_split('/\n\s*\n/u', str_replace(["\r\n", "\r"], "\n", $text)) ?: [];
+
+        return array_values(array_filter(array_map('trim', $paragraphs), static fn(string $p): bool => $p !== ''));
+    }
+
     public static function sanitizeTitle($value): string
     {
         return HtmlPurifier::process((string) $value, [

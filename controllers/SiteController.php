@@ -97,6 +97,19 @@ class SiteController extends Controller
     }
 
     /**
+     * Сторінка окремої статті. Неіснуюча або ще не опублікована стаття — 404.
+     */
+    public function actionView(int $id): string
+    {
+        $post = $this->findPublishedPosts()->andWhere(['id' => $id])->one();
+        if ($post === null) {
+            throw new NotFoundHttpException('Статтю не знайдено.');
+        }
+
+        return $this->render('view', ['model' => $post]);
+    }
+
+    /**
      * Реєстрація нового автора.
      */
     public function actionSignup(): Response|string
