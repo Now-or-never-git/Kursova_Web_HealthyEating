@@ -5,25 +5,18 @@ declare(strict_types=1);
 /**
  * @var yii\web\View $this
  * @var yii\data\ActiveDataProvider $dataProvider
- * @var app\models\Category|null $activeCategory
  */
 
 use yii\helpers\Html;
-use yii\widgets\LinkPager;
 
-$this->title = $activeCategory !== null
-    ? $activeCategory->name . ' — ' . Yii::$app->name
-    : Yii::$app->name . ' — поради щодо збалансованого харчування';
-$this->params['meta_description'] = $activeCategory?->description
-    ?: 'Поради щодо здорового харчування, збалансованого раціону та простих рецептів.';
+$this->title = Yii::$app->name . ' — поради щодо збалансованого харчування';
+$this->params['meta_description'] = 'Поради щодо здорового харчування, збалансованого раціону та простих рецептів.';
 
-/** @var app\models\Post[] $posts */
-$posts = $dataProvider->getModels();
 $isFirstPage = $dataProvider->getPagination()->getPage() === 0;
 ?>
 <div class="site-index">
 
-    <?php if ($activeCategory === null && $isFirstPage): ?>
+    <?php if ($isFirstPage): ?>
         <section class="he-hero">
             <div class="he-hero-inner">
                 <span class="he-hero-kicker">Харчуйтесь свідомо</span>
@@ -37,30 +30,14 @@ $isFirstPage = $dataProvider->getPagination()->getPage() === 0;
         </section>
     <?php else: ?>
         <header class="he-page-head">
-            <h1><?= Html::encode($activeCategory?->name ?? 'Статті') ?></h1>
-            <?php if ($activeCategory?->description): ?>
-                <p><?= Html::encode($activeCategory->description) ?></p>
-            <?php endif ?>
+            <h1>Статті</h1>
         </header>
     <?php endif ?>
 
     <section id="articles">
-        <?php if ($posts === []): ?>
-            <p class="he-empty">У цій категорії ще немає статей.</p>
-        <?php endif ?>
-
-        <div class="he-grid">
-            <?php foreach ($posts as $post): ?>
-                <?= $this->render('_post_card', ['model' => $post]) ?>
-            <?php endforeach ?>
-        </div>
-
-        <?= LinkPager::widget([
-            'pagination' => $dataProvider->getPagination(),
-            'options' => ['class' => 'pagination he-pager justify-content-center'],
-            'linkContainerOptions' => ['class' => 'page-item'],
-            'linkOptions' => ['class' => 'page-link'],
-            'disabledListItemSubTagOptions' => ['class' => 'page-link'],
+        <?= $this->render('_posts_list', [
+            'dataProvider' => $dataProvider,
+            'emptyText' => 'Статей ще немає. Зазирніть пізніше!',
         ]) ?>
     </section>
 </div>

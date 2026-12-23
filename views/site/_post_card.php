@@ -25,7 +25,7 @@ $title = Html::encode($model->title);
             <span class="he-card-placeholder" aria-hidden="true">&#129367;</span>
         <?php endif ?>
         <?php if ($model->category !== null): ?>
-            <?= Html::a(Html::encode($model->category->name), ['/site/index', 'category' => $model->category->slug], [
+            <?= Html::a(Html::encode($model->category->name), ['/site/category', 'slug' => $model->category->slug], [
                 'class' => 'he-badge',
             ]) ?>
         <?php endif ?>

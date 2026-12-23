@@ -11,6 +11,7 @@ use app\models\Post;
 use app\models\SignupForm;
 use yii\base\Security;
 use yii\data\ActiveDataProvider;
+use yii\db\ActiveQuery;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
 use yii\web\Controller;
@@ -68,32 +69,30 @@ class SiteController extends Controller
     }
 
     /**
-     * Displays homepage.
+     * Головна сторінка: стрічка останніх опублікованих статей.
      */
-    public function actionIndex(?string $category = null): string
+    public function actionIndex(): string
     {
-        $query = Post::find()
-            ->with(['category', 'author', 'tags'])
-            ->where(['<=', 'published_at', date('Y-m-d')])
-            ->orderBy(['published_at' => SORT_DESC, 'id' => SORT_DESC]);
+        return $this->render('index', [
+            'dataProvider' => $this->createPostsProvider($this->findPublishedPosts()),
+        ]);
+    }
 
-        $activeCategory = null;
-        if ($category !== null && $category !== '') {
-            $activeCategory = Category::findOne(['slug' => $category]);
-            if ($activeCategory === null) {
-                throw new NotFoundHttpException('Категорію не знайдено.');
-            }
-            $query->andWhere(['category_id' => $activeCategory->id]);
+    /**
+     * Сторінка категорії: список її статей з пагінацією. Для неіснуючого slug — 404.
+     */
+    public function actionCategory(string $slug): string
+    {
+        $category = Category::findOne(['slug' => $slug]);
+        if ($category === null) {
+            throw new NotFoundHttpException('Категорію не знайдено.');
         }
 
-        $dataProvider = new ActiveDataProvider([
-            'query' => $query,
-            'pagination' => ['pageSize' => 9, 'forcePageParam' => false],
-        ]);
-
-        return $this->render('index', [
-            'dataProvider' => $dataProvider,
-            'activeCategory' => $activeCategory,
+        return $this->render('category', [
+            'category' => $category,
+            'dataProvider' => $this->createPostsProvider(
+                $this->findPublishedPosts()->andWhere(['category_id' => $category->id]),
+            ),
         ]);
     }
 
@@ -154,5 +153,24 @@ class SiteController extends Controller
         Yii::$app->session->setFlash('info', 'Ви вийшли з облікового запису.');
 
         return $this->goHome();
+    }
+
+    /**
+     * Запит на опубліковані статті (дата публікації не в майбутньому), найновіші першими.
+     */
+    private function findPublishedPosts(): ActiveQuery
+    {
+        return Post::find()
+            ->with(['category', 'author', 'tags'])
+            ->where(['<=', 'published_at', date('Y-m-d')])
+            ->orderBy(['published_at' => SORT_DESC, 'id' => SORT_DESC]);
+    }
+
+    private function createPostsProvider(ActiveQuery $query): ActiveDataProvider
+    {
+        return new ActiveDataProvider([
+            'query' => $query,
+            'pagination' => ['pageSize' => 9, 'forcePageParam' => false],
+        ]);
     }
 }
