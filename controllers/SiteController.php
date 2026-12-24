@@ -145,6 +145,7 @@ class SiteController extends Controller
         $comment = new Comment();
         if ($comment->load($this->request->post())) {
             $comment->post_id = $post->id;
+            $comment->is_author = (int) $post->isOwnedBy(Yii::$app->user->id);
 
             if ($comment->save()) {
                 Yii::$app->session->setFlash('commentSuccess', $comment->id);
