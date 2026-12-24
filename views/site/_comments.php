@@ -26,6 +26,10 @@ $replyId = isset($ids[$replyId]) ? $replyId : null;
 
 $newId = (int) Yii::$app->session->getFlash('commentSuccess');
 
+// Кнопку «Видалити» бачить лише автор статті
+$canDelete = $post->isOwnedBy(Yii::$app->user->id);
+$deleted = Yii::$app->session->getFlash('commentDeleted');
+
 $this->registerCssFile('https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css');
 ?>
 <section class="he-comments" id="comments">
@@ -37,6 +41,10 @@ $this->registerCssFile('https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font
 
     <div class="he-panel">
     <h2>Коментарі <span class="he-count"><?= count($post->comments) ?></span></h2>
+
+    <?php if ($deleted !== null): ?>
+        <div class="alert alert-success mt-3 mb-0" role="alert"><?= Html::encode($deleted) ?></div>
+    <?php endif ?>
 
     <?php if (empty($children[0])): ?>
         <p class="text-body-secondary mb-0">Коментарів ще немає. Будьте першими!</p>
@@ -51,7 +59,12 @@ $this->registerCssFile('https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font
             'comment' => $comment,
             'replyId' => $replyId,
             'newId' => $newId,
+            'canDelete' => $canDelete,
         ]) ?>
     <?php endforeach ?>
     </div>
+
+    <?php if ($canDelete): ?>
+        <?= $this->render('_comment_delete_modal') ?>
+    <?php endif ?>
 </section>

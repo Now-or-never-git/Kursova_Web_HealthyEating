@@ -13,9 +13,11 @@ declare(strict_types=1);
  * @var app\models\Comment $comment модель форми
  * @var int|null $replyId
  * @var int $newId щойно доданий коментар
+ * @var bool $canDelete чи може поточний користувач видаляти коментарі
  */
 
 use yii\helpers\Html;
+use yii\helpers\Url;
 
 // Відступ росте лише до 4-го рівня, щоб на телефоні текст не стискався
 $nested = $depth > 0 && $depth <= 4;
@@ -45,12 +47,28 @@ $nested = $depth > 0 && $depth <= 4;
 
     <?php if ($replyId === (int) $item->id): ?>
         <?= $this->render('_comment_form', ['post' => $post, 'comment' => $comment, 'replyTo' => $item]) ?>
-    <?php else: ?>
+    <?php endif ?>
+
+    <div class="he-comment-actions">
+    <?php if ($replyId !== (int) $item->id): ?>
         <?= Html::a('<i class="bi bi-reply" aria-hidden="true"></i> Відповісти', ['site/view', 'id' => $post->id, 'reply' => $item->id, '#' => 'comment-form'], [
             'class' => 'he-comment-reply',
             'rel' => 'nofollow',
         ]) ?>
     <?php endif ?>
+
+    <?php if ($canDelete): ?>
+        <?= Html::button('<i class="bi bi-trash" aria-hidden="true"></i> Видалити', [
+            'class' => 'he-comment-delete',
+            'data' => [
+                'bs-toggle' => 'modal',
+                'bs-target' => '#delete-comment-modal',
+                'url' => Url::to(['site/delete-comment', 'id' => $item->id]),
+                'author' => $item->author_name,
+            ],
+        ]) ?>
+    <?php endif ?>
+    </div>
     </div>
 
     <?php foreach ($children[(int) $item->id] ?? [] as $child): ?>
@@ -62,6 +80,7 @@ $nested = $depth > 0 && $depth <= 4;
             'comment' => $comment,
             'replyId' => $replyId,
             'newId' => $newId,
+            'canDelete' => $canDelete,
         ]) ?>
     <?php endforeach ?>
 </div>

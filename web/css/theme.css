@@ -669,7 +669,9 @@ a { text-underline-offset: 3px; }
 }
 .he-comment-body { margin-top: .5rem; padding-left: 3.65rem; }
 .he-comment-text { margin-bottom: .6rem; }
-.he-comment-reply {
+.he-comment-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.he-comment-reply,
+.he-comment-delete {
     display: inline-block;
     padding: .2rem .75rem;
     border: 1px solid var(--he-line);
@@ -679,7 +681,10 @@ a { text-underline-offset: 3px; }
     font-weight: 700;
     text-decoration: none;
 }
-.he-comment-reply:hover { border-color: currentColor; }
+.he-comment-reply:hover,
+.he-comment-delete:hover { border-color: currentColor; }
+.he-comment-delete,
+.he-comment-delete:hover { color: var(--bs-danger); }
 .he-comment-body .he-comment-box { margin-top: 1rem; }
 .he-comment-body .he-comments-title { font-size: 1.15rem; }
 #comment-form { scroll-margin-top: 5rem; }

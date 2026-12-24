@@ -41,12 +41,20 @@ class SiteController extends Controller
         return [
             'access' => [
                 'class' => AccessControl::class,
-                'only' => ['logout'],
+                'only' => ['logout', 'delete-comment'],
                 'rules' => [
                     [
                         'actions' => ['logout'],
                         'allow' => true,
                         'roles' => ['@'],
+                    ],
+                    [
+                        // Видаляти коментар може лише автор статті, під якою його залишено.
+                        'actions' => ['delete-comment'],
+                        'allow' => true,
+                        'roles' => ['@'],
+                        'matchCallback' => fn(): bool => $this->findComment((int) $this->request->get('id'))
+                            ->post->isOwnedBy(Yii::$app->user->id),
                     ],
                 ],
             ],
@@ -54,6 +62,7 @@ class SiteController extends Controller
                 'class' => VerbFilter::class,
                 'actions' => [
                     'logout' => ['post'],
+                    'delete-comment' => ['post'],
                 ],
             ],
         ];
@@ -150,6 +159,19 @@ class SiteController extends Controller
     }
 
     /**
+     * Видалення коментаря автором статті. Права перевіряє AccessControl у behaviors().
+     * Відповіді на цей коментар видаляє сама база (ON DELETE CASCADE).
+     */
+    public function actionDeleteComment(int $id): Response
+    {
+        $comment = $this->findComment($id);
+        $comment->delete();
+        Yii::$app->session->setFlash('commentDeleted', 'Коментар видалено.');
+
+        return $this->redirect(['site/view', 'id' => $comment->post_id, '#' => 'comments']);
+    }
+
+    /**
      * Реєстрація нового автора.
      */
     public function actionSignup(): Response|string
@@ -221,6 +243,16 @@ class SiteController extends Controller
             array_map('trim', $values),
             static fn(string $slug): bool => $slug !== '',
         )));
+    }
+
+    private function findComment(int $id): Comment
+    {
+        $comment = Comment::findOne($id);
+        if ($comment === null) {
+            throw new NotFoundHttpException('Коментар не знайдено.');
+        }
+
+        return $comment;
     }
 
     /**
