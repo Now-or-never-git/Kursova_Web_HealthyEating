@@ -138,10 +138,12 @@ class SiteController extends Controller
             $comment->post_id = $post->id;
 
             if ($comment->save()) {
-                Yii::$app->session->setFlash('commentSuccess', 'Дякуємо! Ваш коментар додано.');
+                Yii::$app->session->setFlash('commentSuccess', $comment->id);
 
-                return $this->redirect(['site/view', 'id' => $post->id, '#' => 'comments']);
+                return $this->redirect(['site/view', 'id' => $post->id, '#' => 'comment-' . $comment->id]);
             }
+        } else {
+            $comment->parent_id = (int) $this->request->get('reply') ?: null;
         }
 
         return $this->render('view', ['model' => $post, 'comment' => $comment]);

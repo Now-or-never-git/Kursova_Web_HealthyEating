@@ -51,4 +51,4 @@ $this->params['meta_description'] = mb_strimwidth($paragraphs[0] ?? '', 0, 160, 
     <?= $this->render('_share', ['model' => $model]) ?>
 </article>
 
-<?= $this->render('_comment_form', ['post' => $model, 'comment' => $comment]) ?>
+<?= $this->render('_comments', ['post' => $model, 'comment' => $comment]) ?>
