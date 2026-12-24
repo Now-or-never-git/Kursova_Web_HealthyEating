@@ -25,7 +25,7 @@ $categories = Category::find()->orderBy(['id' => SORT_ASC])->limit(7)->all();
                 <h2 class="he-footer-title">Категорії</h2>
                 <ul class="he-footer-list">
                     <?php foreach ($categories as $category): ?>
-                        <li><?= Html::a(Html::encode($category->name), ['/site/index', 'category' => $category->slug]) ?></li>
+                        <li><?= Html::a(Html::encode($category->name), ['/site/category', 'slug' => $category->slug]) ?></li>
                     <?php endforeach ?>
                 </ul>
             </div>

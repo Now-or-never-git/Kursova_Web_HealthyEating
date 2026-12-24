@@ -25,7 +25,7 @@ $title = Html::encode($model->title);
             <span class="he-card-placeholder" aria-hidden="true">&#129367;</span>
         <?php endif ?>
         <?php if ($model->category !== null): ?>
-            <?= Html::a(Html::encode($model->category->name), ['/site/index', 'category' => $model->category->slug], [
+            <?= Html::a(Html::encode($model->category->name), ['/site/category', 'slug' => $model->category->slug], [
                 'class' => 'he-badge',
             ]) ?>
         <?php endif ?>
@@ -37,11 +37,7 @@ $title = Html::encode($model->title);
         <h3 class="he-card-title"><?= $url !== null ? Html::a($title, $url, ['class' => 'stretched-link']) : $title ?></h3>
         <p class="he-card-excerpt"><?= Html::encode($excerpt) ?></p>
         <?php if ($model->tags): ?>
-            <ul class="he-tags">
-                <?php foreach ($model->tags as $tag): ?>
-                    <li>#<?= Html::encode($tag->name) ?></li>
-                <?php endforeach ?>
-            </ul>
+            <?= $this->render('_tags', ['tags' => $model->tags]) ?>
         <?php endif ?>
     </div>
 </article>

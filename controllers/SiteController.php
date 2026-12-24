@@ -8,9 +8,12 @@ use Yii;
 use app\models\Category;
 use app\models\LoginForm;
 use app\models\Post;
+use app\models\PostTag;
 use app\models\SignupForm;
+use app\models\Tag;
 use yii\base\Security;
 use yii\data\ActiveDataProvider;
+use yii\db\ActiveQuery;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
 use yii\web\Controller;
@@ -68,33 +71,67 @@ class SiteController extends Controller
     }
 
     /**
-     * Displays homepage.
+     * Головна сторінка: стрічка останніх опублікованих статей.
+     * Підтримує пошук і фільтри з адреси: q (частина назви), category[] і tag[] (slug-и).
+     * Усередині групи діє «або»: стаття підходить, якщо має хоча б одну з обраних
+     * категорій / міток. Невідомий slug просто дає порожній результат.
      */
-    public function actionIndex(?string $category = null): string
+    public function actionIndex(?string $q = null): string
     {
-        $query = Post::find()
-            ->with(['category', 'author', 'tags'])
-            ->where(['<=', 'published_at', date('Y-m-d')])
-            ->orderBy(['published_at' => SORT_DESC, 'id' => SORT_DESC]);
+        $q = trim((string) $q);
+        $categories = $this->getSlugList('category');
+        $tags = $this->getSlugList('tag');
 
-        $activeCategory = null;
-        if ($category !== null && $category !== '') {
-            $activeCategory = Category::findOne(['slug' => $category]);
-            if ($activeCategory === null) {
-                throw new NotFoundHttpException('Категорію не знайдено.');
-            }
-            $query->andWhere(['category_id' => $activeCategory->id]);
+        $query = $this->findPublishedPosts();
+        if ($q !== '') {
+            $query->andWhere(['like', 'title', $q]);
+        }
+        if ($categories !== []) {
+            $query->andWhere(['category_id' => Category::find()->select('id')->where(['slug' => $categories])]);
+        }
+        if ($tags !== []) {
+            $query->andWhere([
+                'id' => PostTag::find()->select('post_id')->where([
+                    'tag_id' => Tag::find()->select('id')->where(['slug' => $tags]),
+                ]),
+            ]);
         }
 
-        $dataProvider = new ActiveDataProvider([
-            'query' => $query,
-            'pagination' => ['pageSize' => 9, 'forcePageParam' => false],
-        ]);
-
         return $this->render('index', [
-            'dataProvider' => $dataProvider,
-            'activeCategory' => $activeCategory,
+            'dataProvider' => $this->createPostsProvider($query),
+            'hasFilters' => $q !== '' || $categories !== [] || $tags !== [],
         ]);
+    }
+
+    /**
+     * Сторінка категорії: список її статей з пагінацією. Для неіснуючого slug — 404.
+     */
+    public function actionCategory(string $slug): string
+    {
+        $category = Category::findOne(['slug' => $slug]);
+        if ($category === null) {
+            throw new NotFoundHttpException('Категорію не знайдено.');
+        }
+
+        return $this->render('category', [
+            'category' => $category,
+            'dataProvider' => $this->createPostsProvider(
+                $this->findPublishedPosts()->andWhere(['category_id' => $category->id]),
+            ),
+        ]);
+    }
+
+    /**
+     * Сторінка окремої статті. Неіснуюча або ще не опублікована стаття — 404.
+     */
+    public function actionView(int $id): string
+    {
+        $post = $this->findPublishedPosts()->andWhere(['id' => $id])->one();
+        if ($post === null) {
+            throw new NotFoundHttpException('Статтю не знайдено.');
+        }
+
+        return $this->render('view', ['model' => $post]);
     }
 
     /**
@@ -154,5 +191,39 @@ class SiteController extends Controller
         Yii::$app->session->setFlash('info', 'Ви вийшли з облікового запису.');
 
         return $this->goHome();
+    }
+
+    /**
+     * Читає з GET параметр-масив slug-ів (напр. tag[]): лише непорожні рядки без повторів.
+     *
+     * @return string[]
+     */
+    private function getSlugList(string $param): array
+    {
+        $values = array_filter((array) $this->request->get($param), 'is_string');
+
+        return array_values(array_unique(array_filter(
+            array_map('trim', $values),
+            static fn(string $slug): bool => $slug !== '',
+        )));
+    }
+
+    /**
+     * Запит на опубліковані статті (дата публікації не в майбутньому), найновіші першими.
+     */
+    private function findPublishedPosts(): ActiveQuery
+    {
+        return Post::find()
+            ->with(['category', 'author', 'tags'])
+            ->where(['<=', 'published_at', date('Y-m-d')])
+            ->orderBy(['published_at' => SORT_DESC, 'id' => SORT_DESC]);
+    }
+
+    private function createPostsProvider(ActiveQuery $query): ActiveDataProvider
+    {
+        return new ActiveDataProvider([
+            'query' => $query,
+            'pagination' => ['pageSize' => 9, 'forcePageParam' => false],
+        ]);
     }
 }

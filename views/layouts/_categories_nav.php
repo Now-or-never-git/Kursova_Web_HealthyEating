@@ -13,19 +13,19 @@ if ($categories === []) {
 }
 
 $route = Yii::$app->controller?->route;
-$current = $route === 'site/index' ? (string) Yii::$app->request->get('category', '') : null;
+$current = $route === 'site/category' ? (string) Yii::$app->request->get('slug', '') : null;
 ?>
 <nav class="he-catnav" aria-label="Категорії статей">
     <div class="container">
         <ul class="he-catnav-list">
             <li>
                 <?= Html::a('Усі статті', ['/site/index'], [
-                    'class' => 'he-chip' . ($route === 'site/index' && $current === '' ? ' is-active' : ''),
+                    'class' => 'he-chip' . ($route === 'site/index' ? ' is-active' : ''),
                 ]) ?>
             </li>
             <?php foreach ($categories as $category): ?>
                 <li>
-                    <?= Html::a(Html::encode($category->name), ['/site/index', 'category' => $category->slug], [
+                    <?= Html::a(Html::encode($category->name), ['/site/category', 'slug' => $category->slug], [
                         'class' => 'he-chip' . ($current === $category->slug ? ' is-active' : ''),
                         'title' => $category->description,
                     ]) ?>
