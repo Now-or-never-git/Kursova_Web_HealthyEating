@@ -609,6 +609,92 @@ a { text-underline-offset: 3px; }
 [data-bs-theme="dark"] .he-share-btn--x { background: #fff; color: #111; }
 [data-bs-theme="dark"] .he-share-btn--x:hover { color: #111; }
 
+/* ---------- Коментарі ---------- */
+.he-comments { --he-panel-bg: #fbf8ef; --he-item-bg: #fff; max-width: 44rem; margin: 2.5rem auto 0; }
+[data-bs-theme="dark"] .he-comments { --he-panel-bg: #16201b; --he-item-bg: #1b2721; }
+.he-panel {
+    margin-bottom: 1.5rem;
+    padding: 1.75rem;
+    border: 1px solid var(--he-line);
+    border-radius: var(--he-radius);
+    background: var(--he-panel-bg);
+    box-shadow: var(--he-shadow);
+}
+.he-comments h2 { display: flex; align-items: center; gap: .6rem; font-size: 1.4rem; margin-bottom: 0; }
+.he-count {
+    min-width: 1.9rem;
+    padding: .15rem .55rem;
+    border-radius: 999px;
+    background: var(--he-green-100);
+    font-family: var(--he-font);
+    font-size: .9rem;
+    text-align: center;
+}
+.he-comments h2 + p { margin-top: 1rem; }
+.he-comments-title { font-size: 1.5rem; margin: 0 0 .25rem; }
+.he-comment-hint { margin-bottom: 1.25rem; color: var(--he-muted); font-size: .95rem; }
+.he-comment-box > form > :last-child { margin-bottom: 0; }
+.he-comment-box .form-label { font-weight: 800; font-size: .95rem; }
+.he-comment-box .form-control { background-color: var(--he-item-bg); }
+/* Один рядок тексту рівно по центру поля висотою 3rem */
+.he-comment-box .form-control { min-height: 3rem; padding: calc(.75rem - 1px) .75rem calc(.75rem - 1px) 2.6rem; line-height: 1.5rem; }
+/* Поле коментаря росте разом із текстом */
+.he-comment-box textarea.form-control { field-sizing: content; max-height: 16rem; }
+.he-comment-box .btn { border-radius: 10px; padding: .6rem 1.25rem; font-weight: 800; }
+.he-comment-nick { max-width: 24rem; }
+.he-input-icon { position: relative; }
+.he-input-icon > .bi { position: absolute; top: 0; left: .95rem; display: flex; height: 3rem; align-items: center; color: var(--he-muted); pointer-events: none; }
+.he-comment { scroll-margin-top: 5rem; overflow-wrap: anywhere; }
+.he-comment--root {
+    margin-top: 1.25rem;
+    padding: 1.25rem;
+    border: 1px solid var(--he-line);
+    border-radius: 14px;
+    background: var(--he-item-bg);
+}
+.he-comment .he-comment { margin-top: 1.25rem; }
+.he-comment--nested { padding-left: 1rem; border-left: 3px solid var(--he-green-100); }
+.he-comment-head { display: flex; align-items: center; gap: .9rem; line-height: 1.4; }
+.he-avatar {
+    display: inline-flex;
+    flex: 0 0 2.75rem;
+    height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--he-orange-100);
+    color: var(--he-orange-600);
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+.he-comment-body { margin-top: .5rem; padding-left: 3.65rem; }
+.he-comment-text { margin-bottom: .6rem; }
+.he-comment-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.he-comment-reply,
+.he-comment-delete {
+    display: inline-block;
+    padding: .2rem .75rem;
+    border: 1px solid var(--he-line);
+    border-radius: 8px;
+    background: var(--he-panel-bg);
+    font-size: .9rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+.he-comment-reply:hover,
+.he-comment-delete:hover { border-color: currentColor; }
+.he-comment-delete,
+.he-comment-delete:hover { color: var(--bs-danger); }
+.he-comment-body .he-comment-box { margin-top: 1rem; }
+.he-comment-body .he-comments-title { font-size: 1.15rem; }
+#comment-form { scroll-margin-top: 5rem; }
+
+@media (max-width: 575.98px) {
+    .he-panel { padding: 1.1rem; }
+    .he-comment--root { padding: .9rem; }
+    .he-comment-body { padding-left: 0; }
+}
+
 /* ---------- Адаптивність ---------- */
 @media (max-width: 991.98px) {
     .he-grid { grid-template-columns: repeat(2, 1fr); }

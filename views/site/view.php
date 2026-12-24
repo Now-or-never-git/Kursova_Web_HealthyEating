@@ -7,6 +7,7 @@ declare(strict_types=1);
  *
  * @var yii\web\View $this
  * @var app\models\Post $model
+ * @var app\models\Comment $comment
  */
 
 use yii\helpers\Html;
@@ -49,3 +50,5 @@ $this->params['meta_description'] = mb_strimwidth($paragraphs[0] ?? '', 0, 160, 
     <?php endif ?>
     <?= $this->render('_share', ['model' => $model]) ?>
 </article>
+
+<?= $this->render('_comments', ['post' => $model, 'comment' => $comment]) ?>

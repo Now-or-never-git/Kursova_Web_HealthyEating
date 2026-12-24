@@ -24,21 +24,114 @@ class Comment extends ActiveRecord
         return '{{%comments}}';
     }
 
+    /**
+     * Префікс «!» забороняє заповнювати атрибут із форми через load():
+     * post_id та is_author задає лише код контролера.
+     */
     public function rules()
     {
         return [
-            [['post_id', 'author_name', 'content'], 'required'],
-            [['post_id', 'parent_id'], 'integer'],
-            [['is_author'], 'boolean'],
-            [['is_author'], 'default', 'value' => 0],
-            [['author_name'], 'trim'],
-            [['author_name'], 'string', 'min' => 2, 'max' => 50],
-            [['content'], 'trim'],
-            [['content'], 'string', 'min' => 2, 'max' => 2000],
-            [['created_at'], 'safe'],
-            [['post_id'], 'exist', 'skipOnError' => true, 'targetClass' => Post::class, 'targetAttribute' => ['post_id' => 'id']],
-            [['parent_id'], 'exist', 'skipOnError' => true, 'targetClass' => self::class, 'targetAttribute' => ['parent_id' => 'id']],
+            // Спочатку очищення, щоб наступні правила перевіряли вже чистий текст
+            ['author_name', 'filter', 'filter' => [self::class, 'cleanNickname']],
+            ['content', 'filter', 'filter' => [self::class, 'cleanContent']],
+
+            [
+                ['!post_id', 'author_name', 'content'],
+                'required',
+                'message' => 'Поле «{attribute}» є обов’язковим для заповнення.',
+            ],
+
+            [
+                'author_name',
+                'string',
+                'min' => 2,
+                'max' => 50,
+                'encoding' => 'UTF-8',
+                'tooShort' => 'Нік має містити щонайменше 2 символи.',
+                'tooLong' => 'Нік не може перевищувати 50 символів.',
+            ],
+            [
+                'content',
+                'string',
+                'min' => 2,
+                'max' => 2000,
+                'encoding' => 'UTF-8',
+                'tooShort' => 'Коментар має містити щонайменше 2 символи.',
+                'tooLong' => 'Коментар не може перевищувати 2000 символів.',
+            ],
+
+            ['!post_id', 'integer'],
+            [
+                '!post_id',
+                'exist',
+                'skipOnError' => true,
+                'targetClass' => Post::class,
+                'targetAttribute' => ['post_id' => 'id'],
+                'message' => 'Статтю не знайдено.',
+            ],
+
+            // Порожнє значення з форми означає «це не відповідь»
+            ['parent_id', 'default', 'value' => null],
+            ['parent_id', 'integer'],
+            [
+                'parent_id',
+                'exist',
+                'skipOnError' => true,
+                'targetClass' => self::class,
+                'targetAttribute' => ['parent_id' => 'id'],
+                // Відповідати можна лише на коментар тієї самої статті
+                'filter' => function ($query) {
+                    $query->andWhere(['post_id' => $this->post_id]);
+                },
+                'message' => 'Коментар, на який ви відповідаєте, не знайдено.',
+            ],
+
+            ['!is_author', 'default', 'value' => 0],
+            ['!is_author', 'boolean'],
         ];
+    }
+
+    /**
+     * Нік: без HTML-тегів і невидимих символів, в один рядок.
+     */
+    public static function cleanNickname($value): string
+    {
+        return Post::normalizeTitle(self::stripUnsafe($value));
+    }
+
+    /**
+     * Текст коментаря: без HTML-тегів і невидимих символів, зі збереженням абзаців.
+     */
+    public static function cleanContent($value): string
+    {
+        return Post::normalizeContent(self::stripUnsafe($value));
+    }
+
+    /**
+     * Прибирає HTML-теги, керуючі та невидимі символи.
+     * Знак «<» у звичайному тексті («цукру <5 г») залишається.
+     * Це лише очищення: під час виводу все одно потрібен Html::encode().
+     */
+    private static function stripUnsafe($value): string
+    {
+        // Замість рядка могли надіслати масив
+        if (!is_string($value)) {
+            return '';
+        }
+
+        // Повторюємо, доки є що прибирати: «<<b>script>» після одного проходу дає «<script>»
+        do {
+            $value = preg_replace(
+                '~<!--.*?-->|</?[a-z][^<>]*>|[^\P{Cc}\r\n\t]|[\x{200B}\x{2060}\x{FEFF}\x{202A}-\x{202E}]~isu',
+                '',
+                $value,
+                -1,
+                $count,
+            );
+        } while ($count > 0);
+
+        // null означає пошкоджене кодування UTF-8
+        return $value ?? '';
     }
 
     public function attributeLabels()

@@ -6,6 +6,7 @@ namespace app\controllers;
 
 use Yii;
 use app\models\Category;
+use app\models\Comment;
 use app\models\LoginForm;
 use app\models\Post;
 use app\models\PostTag;
@@ -40,12 +41,20 @@ class SiteController extends Controller
         return [
             'access' => [
                 'class' => AccessControl::class,
-                'only' => ['logout'],
+                'only' => ['logout', 'delete-comment'],
                 'rules' => [
                     [
                         'actions' => ['logout'],
                         'allow' => true,
                         'roles' => ['@'],
+                    ],
+                    [
+                        // Видаляти коментар може лише автор статті, під якою його залишено.
+                        'actions' => ['delete-comment'],
+                        'allow' => true,
+                        'roles' => ['@'],
+                        'matchCallback' => fn(): bool => $this->findComment((int) $this->request->get('id'))
+                            ->post->isOwnedBy(Yii::$app->user->id),
                     ],
                 ],
             ],
@@ -53,6 +62,7 @@ class SiteController extends Controller
                 'class' => VerbFilter::class,
                 'actions' => [
                     'logout' => ['post'],
+                    'delete-comment' => ['post'],
                 ],
             ],
         ];
@@ -123,15 +133,43 @@ class SiteController extends Controller
 
     /**
      * Сторінка окремої статті. Неіснуюча або ще не опублікована стаття — 404.
+     * Сюди ж надсилається форма коментаря: реєстрація читачеві не потрібна.
      */
-    public function actionView(int $id): string
+    public function actionView(int $id): Response|string
     {
         $post = $this->findPublishedPosts()->andWhere(['id' => $id])->one();
         if ($post === null) {
             throw new NotFoundHttpException('Статтю не знайдено.');
         }
 
-        return $this->render('view', ['model' => $post]);
+        $comment = new Comment();
+        if ($comment->load($this->request->post())) {
+            $comment->post_id = $post->id;
+            $comment->is_author = (int) $post->isOwnedBy(Yii::$app->user->id);
+
+            if ($comment->save()) {
+                Yii::$app->session->setFlash('commentSuccess', $comment->id);
+
+                return $this->redirect(['site/view', 'id' => $post->id, '#' => 'comment-' . $comment->id]);
+            }
+        } else {
+            $comment->parent_id = (int) $this->request->get('reply') ?: null;
+        }
+
+        return $this->render('view', ['model' => $post, 'comment' => $comment]);
+    }
+
+    /**
+     * Видалення коментаря автором статті. Права перевіряє AccessControl у behaviors().
+     * Відповіді на цей коментар видаляє сама база (ON DELETE CASCADE).
+     */
+    public function actionDeleteComment(int $id): Response
+    {
+        $comment = $this->findComment($id);
+        $comment->delete();
+        Yii::$app->session->setFlash('commentDeleted', 'Коментар видалено.');
+
+        return $this->redirect(['site/view', 'id' => $comment->post_id, '#' => 'comments']);
     }
 
     /**
@@ -206,6 +244,16 @@ class SiteController extends Controller
             array_map('trim', $values),
             static fn(string $slug): bool => $slug !== '',
         )));
+    }
+
+    private function findComment(int $id): Comment
+    {
+        $comment = Comment::findOne($id);
+        if ($comment === null) {
+            throw new NotFoundHttpException('Коментар не знайдено.');
+        }
+
+        return $comment;
     }
 
     /**
