@@ -6,6 +6,7 @@ namespace app\controllers;
 
 use Yii;
 use app\models\Category;
+use app\models\Comment;
 use app\models\LoginForm;
 use app\models\Post;
 use app\models\PostTag;
@@ -123,15 +124,27 @@ class SiteController extends Controller
 
     /**
      * Сторінка окремої статті. Неіснуюча або ще не опублікована стаття — 404.
+     * Сюди ж надсилається форма коментаря: реєстрація читачеві не потрібна.
      */
-    public function actionView(int $id): string
+    public function actionView(int $id): Response|string
     {
         $post = $this->findPublishedPosts()->andWhere(['id' => $id])->one();
         if ($post === null) {
             throw new NotFoundHttpException('Статтю не знайдено.');
         }
 
-        return $this->render('view', ['model' => $post]);
+        $comment = new Comment();
+        if ($comment->load($this->request->post())) {
+            $comment->post_id = $post->id;
+
+            if ($comment->save()) {
+                Yii::$app->session->setFlash('commentSuccess', 'Дякуємо! Ваш коментар додано.');
+
+                return $this->redirect(['site/view', 'id' => $post->id, '#' => 'comments']);
+            }
+        }
+
+        return $this->render('view', ['model' => $post, 'comment' => $comment]);
     }
 
     /**

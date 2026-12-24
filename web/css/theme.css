@@ -609,6 +609,10 @@ a { text-underline-offset: 3px; }
 [data-bs-theme="dark"] .he-share-btn--x { background: #fff; color: #111; }
 [data-bs-theme="dark"] .he-share-btn--x:hover { color: #111; }
 
+/* ---------- Коментарі ---------- */
+.he-comments { max-width: 44rem; margin: 2.5rem auto 0; padding-top: 1.5rem; border-top: 1px solid var(--he-line); }
+.he-comments h2 { font-size: 1.5rem; margin-bottom: .35rem; }
+
 /* ---------- Адаптивність ---------- */
 @media (max-width: 991.98px) {
     .he-grid { grid-template-columns: repeat(2, 1fr); }
