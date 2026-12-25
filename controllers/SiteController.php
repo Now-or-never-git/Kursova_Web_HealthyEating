@@ -7,9 +7,11 @@ namespace app\controllers;
 use Yii;
 use app\models\Category;
 use app\models\Comment;
+use app\models\CommentForm;
 use app\models\LoginForm;
 use app\models\Post;
 use app\models\PostTag;
+use app\models\Review;
 use app\models\SignupForm;
 use app\models\Tag;
 use yii\base\Security;
@@ -156,7 +158,27 @@ class SiteController extends Controller
             $comment->parent_id = (int) $this->request->get('reply') ?: null;
         }
 
-        return $this->render('view', ['model' => $post, 'comment' => $comment]);
+        return $this->renderPost($post, $comment, new CommentForm());
+    }
+
+    public function actionComment(int $id): Response|string
+    {
+        $post = $this->findPublishedPosts()->andWhere(['id' => $id])->one();
+        if ($post === null) {
+            throw new NotFoundHttpException('Статтю не знайдено.');
+        }
+
+        $model = new CommentForm();
+        if ($model->load($this->request->post())) {
+            $review = $model->save($post);
+            if ($review === null) {
+                return $this->renderPost($post, new Comment(), $model);
+            }
+            Yii::$app->session->setFlash('reviewId', $review->id);
+        }
+
+        // Редирект не дає надіслати відгук повторно при оновленні сторінки
+        return $this->redirect(['site/view', 'id' => $post->id, '#' => 'reviews']);
     }
 
     /**
@@ -244,6 +266,16 @@ class SiteController extends Controller
             array_map('trim', $values),
             static fn(string $slug): bool => $slug !== '',
         )));
+    }
+
+    private function renderPost(Post $post, Comment $comment, CommentForm $reviewForm): string
+    {
+        return $this->render('view', [
+            'model' => $post,
+            'comment' => $comment,
+            'reviewForm' => $reviewForm,
+            'result' => Review::findOne(['id' => Yii::$app->session->getFlash('reviewId'), 'post_id' => $post->id]),
+        ]);
     }
 
     private function findComment(int $id): Comment
