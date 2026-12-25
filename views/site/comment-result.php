@@ -8,7 +8,7 @@ declare(strict_types=1);
  * @var yii\web\View $this
  * @var app\models\Post $post
  * @var app\models\Review $review
- * @var float $average
+ * @var float|null $average
  * @var int $count
  */
 
@@ -36,7 +36,11 @@ $passed = $review->moderation_status === $review::STATUS_PASSED;
 
         <dt class="col-sm-5">Середня оцінка статті</dt>
         <dd class="col-sm-7">
-            <?= Html::encode(number_format($average, 1, ',', '')) ?> з 5 (відгуків: <?= Html::encode($count) ?>)
+            <?php if ($average === null): ?>
+                ще немає перевірених відгуків
+            <?php else: ?>
+                <?= Html::encode(number_format($average, 1, ',', '')) ?> з 5 (відгуків: <?= Html::encode($count) ?>)
+            <?php endif ?>
         </dd>
 
         <dt class="col-sm-5">Дата й час</dt>

@@ -15,8 +15,8 @@ declare(strict_types=1);
 use yii\helpers\Html;
 
 $reviews = $post->approvedReviews;
-$count = count($post->reviews);
-$pending = $count - count($reviews);
+$count = count($reviews);
+$pending = count($post->reviews) - $count;
 ?>
 <section class="he-comments" id="reviews">
     <div class="he-panel he-rating-summary">
@@ -39,7 +39,7 @@ $pending = $count - count($reviews);
         </div>
     <?php endif ?>
 
-    <?php if ($count > 0): ?>
+    <?php if ($count > 0 || $pending > 0): ?>
         <div class="he-panel">
             <?php foreach ($reviews as $review): ?>
                 <div class="he-comment he-comment--root">
@@ -63,7 +63,7 @@ $pending = $count - count($reviews);
 
             <?php if ($pending > 0): ?>
                 <p class="he-comment-hint mt-3 mb-0">
-                    Відгуків на додатковій перевірці: <?= $pending ?>. Їхні оцінки враховані в середній.
+                    Відгуків на додатковій перевірці: <?= $pending ?>. Їх буде враховано після схвалення автором.
                 </p>
             <?php endif ?>
         </div>

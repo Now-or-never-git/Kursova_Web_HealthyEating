@@ -43,6 +43,32 @@ class Review extends ActiveRecord
         ];
     }
 
+    public static function find(): ReviewQuery
+    {
+        return new ReviewQuery(static::class);
+    }
+
+    /**
+     * Статистика оцінок по статтях, ключ масиву — ID статті.
+     *
+     * @param int[]|null $postIds null означає всі статті
+     * @return array<int, array{count: int, average: float, min: int, max: int}>
+     */
+    public static function statsByPost(?array $postIds = null): array
+    {
+        $query = self::find()->published()->statsByPost();
+        if ($postIds !== null) {
+            $query->forPost($postIds);
+        }
+
+        return array_map(static fn(array $row): array => [
+            'count' => (int) $row['reviews_count'],
+            'average' => (float) $row['average_rating'],
+            'min' => (int) $row['min_rating'],
+            'max' => (int) $row['max_rating'],
+        ], $query->all());
+    }
+
     public static function statusLabels(): array
     {
         return [
@@ -66,11 +92,11 @@ class Review extends ActiveRecord
     }
 
     /**
-     * Середня оцінка статті за всіма збереженими відгуками; null, якщо відгуків немає.
+     * Середня оцінка статті без відгуків, що чекають перевірки; null, якщо таких відгуків немає.
      */
     public static function averageForPost(int $postId): ?float
     {
-        $average = self::find()->where(['post_id' => $postId])->average('rating');
+        $average = self::find()->published()->forPost($postId)->average('rating');
 
         return $average === null ? null : round((float) $average, 1);
     }
