@@ -548,8 +548,8 @@ a { text-underline-offset: 3px; }
 .he-post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
 .he-post-cover { max-width: 56rem; margin: 0 auto 2rem; }
 .he-post-cover img { width: 100%; max-height: 28rem; object-fit: cover; border-radius: var(--he-radius); box-shadow: var(--he-shadow); }
-.he-post-tags { max-width: 44rem; margin: 2rem auto 0; }
-.he-post-tags .he-tags { padding-top: 0; }
+.he-post-summary { margin-top: .75rem; }
+.he-post-summary .he-tags { padding-top: 0; }
 
 /* ---------- Панель пошуку й фільтрів над статтями ---------- */
 .he-filter {
@@ -653,6 +653,7 @@ a { text-underline-offset: 3px; }
     background: var(--he-item-bg);
 }
 .he-comment .he-comment { margin-top: 1.25rem; }
+.he-panel > .he-comment--root:first-child { margin-top: 0; }
 .he-comment--nested { padding-left: 1rem; border-left: 3px solid var(--he-green-100); }
 .he-comment-head { display: flex; align-items: center; gap: .9rem; line-height: 1.4; }
 .he-avatar {
@@ -694,6 +695,21 @@ a { text-underline-offset: 3px; }
     .he-comment--root { padding: .9rem; }
     .he-comment-body { padding-left: 0; }
 }
+
+/* ---------- Відгуки ---------- */
+.he-tabs { max-width: 44rem; margin: 2.5rem auto 0; }
+.he-tabs .nav-link { font-weight: 800; }
+.he-tabs .he-comments { margin-top: 1.5rem; }
+.he-rating-summary { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.he-rating-number { font-family: var(--he-font-serif); font-size: 2.2rem; font-weight: 700; line-height: 1; }
+.he-stars { display: flex; flex-direction: row-reverse; justify-content: flex-end; }
+.he-stars input[type="radio"] { position: absolute; opacity: 0; }
+.he-stars label { padding: 0 .15rem; color: var(--he-muted); font-size: 2rem; line-height: 1.2; opacity: .45; cursor: pointer; }
+.he-stars label:hover,
+.he-stars label:hover ~ label,
+.he-stars input:checked ~ label { color: var(--he-orange-500); opacity: 1; }
+.he-stars input:focus-visible + label { outline: 2px solid var(--he-green-700); border-radius: 4px; }
+.he-stars-view { color: var(--he-orange-500); font-size: 1.2rem; letter-spacing: .1em; }
 
 /* ---------- Адаптивність ---------- */
 @media (max-width: 991.98px) {

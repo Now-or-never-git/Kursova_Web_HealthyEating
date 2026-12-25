@@ -311,7 +311,7 @@ class Post extends ActiveRecord
     public function getApprovedReviews()
     {
         return $this->hasMany(Review::class, ['post_id' => 'id'])
-            ->andWhere(['moderation_status' => Review::STATUS_PASSED])
+            ->andWhere(['moderation_status' => [Review::STATUS_PASSED, Review::STATUS_APPROVED]])
             ->orderBy(['created_at' => SORT_DESC]);
     }
 

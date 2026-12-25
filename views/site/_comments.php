@@ -40,8 +40,6 @@ $this->registerCssFile('https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font
     <?php endif ?>
 
     <div class="he-panel">
-    <h2>Коментарі <span class="he-count"><?= count($post->comments) ?></span></h2>
-
     <?php if ($deleted !== null): ?>
         <div class="alert alert-success mt-3 mb-0" role="alert"><?= Html::encode($deleted) ?></div>
     <?php endif ?>

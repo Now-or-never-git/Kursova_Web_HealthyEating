@@ -24,4 +24,9 @@ $controllerId = Yii::$app->controller->id;
             'class' => 'nav-link' . ($controllerId === 'admin-tag' ? ' active' : ''),
         ]) ?>
     </li>
+    <li class="nav-item">
+        <?= Html::a('Відгуки', ['/admin-review/index'], [
+            'class' => 'nav-link' . ($controllerId === 'admin-review' ? ' active' : ''),
+        ]) ?>
+    </li>
 </ul>
