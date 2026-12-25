@@ -182,6 +182,22 @@ class SiteController extends Controller
     }
 
     /**
+     * Статистика відгуків по опублікованих статтях.
+     */
+    public function actionStatistics(): string
+    {
+        $posts = $this->findPublishedPosts()->indexBy('id')->all();
+        $ids = array_keys($posts);
+
+        return $this->render('statistics', [
+            'posts' => $posts,
+            'stats' => Review::statsByPost($ids),
+            'distribution' => Review::ratingDistribution($ids),
+            'ranking' => array_intersect_key(Review::ranking(), $posts),
+        ]);
+    }
+
+    /**
      * Видалення коментаря автором статті. Права перевіряє AccessControl у behaviors().
      * Відповіді на цей коментар видаляє сама база (ON DELETE CASCADE).
      */

@@ -57,6 +57,7 @@ $config = [
                 '' => 'site/index',
                 'category/<slug:[\w-]+>' => 'site/category',
                 'post/<id:\d+>' => 'site/view',
+                'statistics' => 'site/statistics',
                 'admin' => 'admin-post/index',
                 'admin/posts' => 'admin-post/index',
                 'admin/posts/<action:[\w-]+>/<id:\d+>' => 'admin-post/<action>',

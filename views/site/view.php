@@ -21,7 +21,7 @@ $paragraphs = $model->getContentParagraphs();
 $this->params['meta_description'] = mb_strimwidth($paragraphs[0] ?? '', 0, 160, '…', 'UTF-8');
 
 $average = Review::averageForPost($model->id);
-$reviewCount = count($model->reviews);
+$reviewCount = count($model->approvedReviews);
 
 $reviewWord = match (true) {
     $reviewCount % 10 === 1 && $reviewCount % 100 !== 11 => 'відгук',
