@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace app\models;
 
+use Yii;
 use yii\base\Model;
 
 /**
@@ -140,6 +141,36 @@ class CommentForm extends Model
         }
 
         return Review::STATUS_PASSED;
+    }
+
+    /**
+     * Перевіряє форму, зберігає відгук у базі та оновлює data/comments.json.
+     * Повертає null, якщо дані неправильні або запис у базу не вдався.
+     */
+    public function save(Post $post, ?ReviewJsonFile $file = null): ?Review
+    {
+        if (!$this->validate()) {
+            return null;
+        }
+
+        $review = new Review([
+            'post_id' => $post->id,
+            'author_name' => $this->name,
+            'rating' => $this->rating,
+            'content' => $this->text,
+            'moderation_status' => $this->getModerationStatus(),
+        ]);
+        if (!$review->save()) {
+            Yii::error($review->getErrors(), __METHOD__);
+            $this->addError('text', 'Не вдалося зберегти відгук. Спробуйте ще раз.');
+            return null;
+        }
+
+        if (!($file ?? new ReviewJsonFile())->sync()) {
+            Yii::error("Відгук #{$review->id} не потрапив у JSON-файл", __METHOD__);
+        }
+
+        return $review;
     }
 
     /**

@@ -55,6 +55,16 @@ class Review extends ActiveRecord
         ];
     }
 
+    /**
+     * Середня оцінка статті за всіма збереженими відгуками; null, якщо відгуків немає.
+     */
+    public static function averageForPost(int $postId): ?float
+    {
+        $average = self::find()->where(['post_id' => $postId])->average('rating');
+
+        return $average === null ? null : round((float) $average, 1);
+    }
+
     public function getPost()
     {
         return $this->hasOne(Post::class, ['id' => 'post_id']);
