@@ -17,6 +17,29 @@ class CommentForm extends Model
     public const CATEGORY_MEDIUM = 'середня';
     public const CATEGORY_HIGH = 'висока';
 
+    /**
+     * Небажані слова та фрази, записані малими літерами.
+     * Частину слів скорочено до основи, щоб знаходити різні відмінки.
+     */
+    public const STOP_PHRASES = [
+        // категоричні обіцянки
+        'чудодійн',
+        'схуднути за тиждень',
+        'гарантовано вилік',
+        'гарантоване схуднення',
+        // спам
+        'казино',
+        'заробіток в інтернеті',
+        'купуйте зараз',
+        'http://',
+        'https://',
+        'www.',
+        // образи
+        'дурень',
+        'ідіот',
+        'придурок',
+    ];
+
     /** @var string */
     public $name = '';
 
@@ -100,5 +123,34 @@ class CommentForm extends Model
         return is_int($this->rating) && $this->rating >= 1 && $this->rating <= 5
             ? self::categorize($this->rating)
             : null;
+    }
+
+    /**
+     * Спрощена автоматична модерація імені та тексту.
+     */
+    public function getModerationStatus(): string
+    {
+        $content = mb_strtolower($this->name . ' | ' . $this->text, 'UTF-8');
+        $content = preg_replace('/\s+/u', ' ', $content) ?? $content;
+
+        foreach (self::STOP_PHRASES as $phrase) {
+            if (str_contains($content, $phrase)) {
+                return Review::STATUS_PENDING;
+            }
+        }
+
+        return Review::STATUS_PASSED;
+    }
+
+    /**
+     * Повідомлення читачеві про результат модерації.
+     */
+    public static function moderationMessage(string $status): string
+    {
+        $result = $status === Review::STATUS_PASSED
+            ? 'Відгук пройшов попередню перевірку.'
+            : 'Відгук потребує додаткової перевірки.';
+
+        return $result . ' Це спрощена автоматична перевірка, а не остаточне схвалення.';
     }
 }
