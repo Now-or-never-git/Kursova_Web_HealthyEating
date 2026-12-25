@@ -61,12 +61,50 @@ class Review extends ActiveRecord
             $query->forPost($postIds);
         }
 
+        return self::formatStats($query->all());
+    }
+
+    /**
+     * Рейтинг статей за середньою оцінкою: перша в масиві — найкраща, ключ — ID статті.
+     * Статті без відгуків у рейтинг не потрапляють.
+     *
+     * @return array<int, array{count: int, average: float, min: int, max: int}>
+     */
+    public static function ranking(): array
+    {
+        return self::formatStats(self::find()->published()->statsByPost()->rankedByAverage()->all());
+    }
+
+    /**
+     * Розподіл оцінок по статтях: [ID статті => [1 => кількість, ..., 5 => кількість]].
+     *
+     * @param int[]|null $postIds null означає всі статті
+     * @return array<int, array<int, int>>
+     */
+    public static function ratingDistribution(?array $postIds = null): array
+    {
+        $query = self::find()->published()->ratingCounts();
+        if ($postIds !== null) {
+            $query->forPost($postIds);
+        }
+
+        $distribution = [];
+        foreach ($query->all() as $row) {
+            $distribution[$row['post_id']] ??= array_fill(1, 5, 0);
+            $distribution[$row['post_id']][(int) $row['rating']] = (int) $row['reviews_count'];
+        }
+
+        return $distribution;
+    }
+
+    private static function formatStats(array $rows): array
+    {
         return array_map(static fn(array $row): array => [
             'count' => (int) $row['reviews_count'],
             'average' => (float) $row['average_rating'],
             'min' => (int) $row['min_rating'],
             'max' => (int) $row['max_rating'],
-        ], $query->all());
+        ], $rows);
     }
 
     public static function statusLabels(): array

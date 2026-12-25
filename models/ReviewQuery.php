@@ -50,4 +50,27 @@ class ReviewQuery extends ActiveQuery
             ->indexBy('post_id')
             ->asArray();
     }
+
+    /**
+     * Порядок рейтингу (разом зі statsByPost): вища середня, за рівної — більше відгуків.
+     */
+    public function rankedByAverage(): self
+    {
+        return $this->orderBy([
+            'average_rating' => SORT_DESC,
+            'reviews_count' => SORT_DESC,
+            'post_id' => SORT_ASC,
+        ]);
+    }
+
+    /**
+     * Один рядок на кожну пару «стаття + оцінка»: скільки разів статті поставили цю оцінку.
+     */
+    public function ratingCounts(): self
+    {
+        return $this
+            ->select(['post_id', 'rating', 'reviews_count' => 'COUNT(*)'])
+            ->groupBy(['post_id', 'rating'])
+            ->asArray();
+    }
 }
