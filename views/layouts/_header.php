@@ -12,6 +12,7 @@ $username = Html::encode(Yii::$app->user->identity?->username ?? '');
 
 $items = [
     ['label' => 'Головна', 'url' => ['/site/index']],
+    ['label' => 'Статистика', 'url' => ['/site/statistics']],
     [
         'label' => 'Адмін-панель',
         'url' => ['/admin-post/index'],
