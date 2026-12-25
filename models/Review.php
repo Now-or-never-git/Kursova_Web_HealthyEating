@@ -19,6 +19,7 @@ class Review extends ActiveRecord
 {
     public const STATUS_PENDING = 'pending_review';
     public const STATUS_PASSED = 'preliminary_check_passed';
+    public const STATUS_APPROVED = 'approved';
 
     public static function tableName()
     {
@@ -35,10 +36,19 @@ class Review extends ActiveRecord
             [['author_name'], 'string', 'min' => 2, 'max' => 50],
             [['content'], 'trim'],
             [['content'], 'string', 'min' => 10, 'max' => 1000],
-            [['moderation_status'], 'in', 'range' => [self::STATUS_PENDING, self::STATUS_PASSED]],
+            [['moderation_status'], 'in', 'range' => array_keys(self::statusLabels())],
             [['moderation_status'], 'default', 'value' => self::STATUS_PASSED],
             [['created_at'], 'safe'],
             [['post_id'], 'exist', 'skipOnError' => true, 'targetClass' => Post::class, 'targetAttribute' => ['post_id' => 'id']],
+        ];
+    }
+
+    public static function statusLabels(): array
+    {
+        return [
+            self::STATUS_PENDING => 'Чекає перевірки',
+            self::STATUS_PASSED => 'Пройшов авто-перевірку',
+            self::STATUS_APPROVED => 'Схвалений автором',
         ];
     }
 

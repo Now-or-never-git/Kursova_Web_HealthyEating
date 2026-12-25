@@ -67,6 +67,8 @@ $config = [
                 'admin/tags' => 'admin-tag/index',
                 'admin/tags/<action:[\w-]+>/<id:\d+>' => 'admin-tag/<action>',
                 'admin/tags/<action:[\w-]+>' => 'admin-tag/<action>',
+                'admin/reviews' => 'admin-review/index',
+                'admin/reviews/<action:[\w-]+>/<id:\d+>' => 'admin-review/<action>',
             ],
         ],
         /*
