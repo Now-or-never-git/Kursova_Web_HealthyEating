@@ -80,7 +80,7 @@ JS, View::POS_READY, 'password-toggle');
                         'placeholder' => 'Мінімум 8 символів',
                     ]) ?>
 
-                    <?= $form->field($model, 'password_confirm', )->passwordInput([
+                    <?= $form->field($model, 'password_confirm', ['template' => $passwordTemplate])->passwordInput([
                         'maxlength' => 64,
                         'autocomplete' => 'new-password',
                         'placeholder' => 'Повторіть пароль',

@@ -7,7 +7,7 @@ declare(strict_types=1);
 
 use yii\bootstrap5\Html;
 use yii\widgets\DetailView;
-use yii\helpers\HtmlPurifier;
+use yii\helpers\Url;
 
 $this->title = $model->title;
 ?>
@@ -20,12 +20,19 @@ $this->title = $model->title;
 
     <div class="d-flex gap-2 mb-3">
         <?= Html::a('Редагувати', ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?>
-        <?= Html::beginForm(['delete', 'id' => $model->id], 'post', ['class' => 'd-inline']) ?>
-        <?= Html::submitButton('Видалити', [
+        <?= Html::button('Видалити', [
+            'type' => 'button',
             'class' => 'btn btn-danger',
-            'data-confirm' => 'Ви впевнені, що хочете видалити цю статтю?',
+            'data' => [
+                'bs-toggle' => 'modal',
+                'bs-target' => '#admin-delete-modal',
+                'url' => Url::to(['delete', 'id' => $model->id]),
+                'title' => 'Видалити статтю?',
+                'before' => 'Статтю «',
+                'name' => $model->title,
+                'after' => '» буде видалено назавжди разом із її коментарями та відгуками.',
+            ],
         ]) ?>
-        <?= Html::endForm() ?>
         <?= Html::a('До списку', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
     </div>
 
@@ -59,9 +66,7 @@ $this->title = $model->title;
             [
                 'attribute' => 'content',
                 'format' => 'raw',
-                'value' => nl2br(HtmlPurifier::process($model->content, [
-                    'HTML.Allowed' => 'p,br,strong,b,em,i,ul,ol,li',
-                ])),
+                'value' => $model->renderContent(),
             ],
             [
                 'attribute' => 'image',
@@ -82,3 +87,4 @@ $this->title = $model->title;
         ],
     ]) ?>
 </div>
+<?= $this->render('/admin/_delete_modal') ?>

@@ -156,9 +156,11 @@ JS, View::POS_READY, 'post-tag-picker');
         'class' => 'form-select d-none',
         'data-tag-select' => '1',
     ]) ?>
-    <?= $form->field($model, 'imageFile')->fileInput([
-        'accept' => '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp',
-    ])->hint('Формати: JPG, JPEG, PNG, WEBP. Максимальний розмір: 5 МБ.') ?>
+    <?= $form->field($model, 'imageFile', [
+        'template' => "{label}\n<div class=\"input-group has-validation\">{input}<button type=\"button\" class=\"btn btn-outline-secondary\" id=\"clear-image-file\" title=\"Очистити вибраний файл\" aria-label=\"Очистити вибраний файл\" disabled>×</button>{error}</div>\n{hint}",
+    ])->fileInput([
+                'accept' => '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp',
+            ])->hint('Формати: JPG, JPEG, PNG, WEBP. Максимальний розмір: 5 МБ.') ?>
 
     <?php if ($model->getImageUrl() !== null): ?>
         <div class="mb-3">
@@ -181,4 +183,33 @@ JS, View::POS_READY, 'post-tag-picker');
     </div>
 
     <?php ActiveForm::end(); ?>
+    <?php
+    $this->registerJs(<<<'JS'
+(() => {
+    const fileInput = document.getElementById('post-imagefile');
+    const clearBtn = document.getElementById('clear-image-file');
+    if (!fileInput || !clearBtn) return;
+
+    const syncClearBtn = () => {
+        clearBtn.disabled = fileInput.files.length === 0;
+    };
+
+    fileInput.addEventListener('change', syncClearBtn);
+
+    clearBtn.addEventListener('click', () => {
+        fileInput.value = '';
+        syncClearBtn();
+
+        if (window.jQuery) {
+            const $form = window.jQuery(fileInput).closest('form');
+            if ($form.data('yiiActiveForm')) {
+                $form.yiiActiveForm('validateAttribute', fileInput.id);
+            }
+        }
+    });
+
+    syncClearBtn();
+})();
+JS);
+    ?>
 </div>

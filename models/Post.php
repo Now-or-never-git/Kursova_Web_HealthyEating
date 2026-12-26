@@ -35,6 +35,7 @@ class Post extends ActiveRecord
 {
     public const MIN_WORDS = 10;
     public const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5 MB
+    public const ALLOWED_HTML = 'p,br,strong,b,em,i,ul,ol,li';
 
     /** @var array<int>|string */
     public $tagIds = [];
@@ -173,7 +174,7 @@ class Post extends ActiveRecord
      */
     public function validateMinWords(string $attribute): void
     {
-        $plainText = trim(strip_tags((string) $this->$attribute));
+        $plainText = $this->getPlainText();
         preg_match_all('/\p{L}+(?:[\'’\-][\p{L}\p{N}]+)*/u', $plainText, $matches);
         $wordCount = count($matches[0]);
 
@@ -314,32 +315,51 @@ class Post extends ActiveRecord
             ->published()
             ->orderBy(['created_at' => SORT_DESC]);
     }
-
-    /**
-     * Текст статті як масив абзаців у вигляді простого тексту (без HTML-тегів).
-     * Для безпечного виводу в шаблоні: кожен абзац виводиться через Html::encode().
-     *
-     * @return string[]
-     */
-    public function getContentParagraphs(): array
-    {
-        $text = preg_replace('~</\s*(?:p|li)\s*>|<\s*br\s*/?>~i', "\n\n", (string) $this->content) ?? '';
-        $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        $paragraphs = preg_split('/\n\s*\n/u', str_replace(["\r\n", "\r"], "\n", $text)) ?: [];
-
-        return array_values(array_filter(array_map('trim', $paragraphs), static fn(string $p): bool => $p !== ''));
-    }
-
     public static function sanitizeTitle($value): string
     {
         return HtmlPurifier::process((string) $value, [
             'HTML.Allowed' => '',
         ]);
     }
+    /**
+     * Текст статті як масив абзаців у вигляді простого тексту
+     *
+     * @return string[]
+     */
     public static function sanitizeContent($value): string
     {
         return HtmlPurifier::process((string) $value, [
-            'HTML.Allowed' => 'p,br,strong,b,em,i,ul,ol,li',
+            'HTML.Allowed' => self::ALLOWED_HTML,
         ]);
+    }
+
+    /**
+     * Безпечний HTML для стилізування тексту
+     */
+    public function renderContent(): string
+    {
+        $html = HtmlPurifier::process((string) $this->content, [
+            'HTML.Allowed' => self::ALLOWED_HTML,
+            'AutoFormat.AutoParagraph' => true,
+            'AutoFormat.RemoveEmpty' => true,
+        ]);
+
+        return preg_replace_callback(
+            '~<p\b[^>]*>(.*?)</p>~s',
+            static fn(array $m): string => '<p>' . nl2br(trim($m[1]), false) . '</p>',
+            $html,
+        ) ?? $html;
+    }
+
+    /**
+     * Чистий текст без тегів.
+     */
+    public function getPlainText(): string
+    {
+        $spaced = preg_replace('~</?(?:p|br|li|ul|ol)\b[^>]*>~i', ' ', (string) $this->content)
+            ?? (string) $this->content;
+        $decoded = html_entity_decode(strip_tags($spaced), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return trim(preg_replace('/\s+/u', ' ', $decoded) ?? '');
     }
 }

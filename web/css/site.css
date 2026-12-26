@@ -15,7 +15,12 @@
     white-space: nowrap;
     text-decoration: none;
 }
-
+.grid-view td,
+.detail-view td,
+.admin-post-view h1 {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
 .grid-view th a[data-sort]:hover {
     text-decoration: underline;
 }

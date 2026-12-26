@@ -14,7 +14,7 @@ use yii\helpers\Html;
 use yii\helpers\StringHelper;
 
 $url ??= null;
-$excerpt = StringHelper::truncateWords(trim(strip_tags($model->content)), 28, '…');
+$excerpt = StringHelper::truncateWords($model->getPlainText(), 28, '…');
 $title = Html::encode($model->title);
 ?>
 <article class="he-card">
@@ -34,7 +34,8 @@ $title = Html::encode($model->title);
         <time class="he-card-date" datetime="<?= Html::encode($model->published_at) ?>">
             <?= Yii::$app->formatter->asDate($model->published_at, 'long') ?>
         </time>
-        <h3 class="he-card-title"><?= $url !== null ? Html::a($title, $url, ['class' => 'stretched-link']) : $title ?></h3>
+        <h3 class="he-card-title"><?= $url !== null ? Html::a($title, $url, ['class' => 'stretched-link']) : $title ?>
+        </h3>
         <p class="he-card-excerpt"><?= Html::encode($excerpt) ?></p>
         <?php if ($model->tags): ?>
             <?= $this->render('_tags', ['tags' => $model->tags]) ?>
