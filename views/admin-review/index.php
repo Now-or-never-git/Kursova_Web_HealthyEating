@@ -40,7 +40,7 @@ JS);
         'dataProvider' => $dataProvider,
         'emptyText' => 'На ваші статті ще немає відгуків.',
         'tableOptions' => ['class' => 'table table-bordered align-middle'],
-        'options' => ['class' => 'table-responsive'],
+        'options' => ['class' => 'grid-view table-responsive'],
         'rowOptions' => static fn(Review $model): array => $model->moderation_status === Review::STATUS_PENDING
             ? ['class' => 'table-warning']
             : [],
@@ -70,23 +70,23 @@ JS);
                 'format' => 'raw',
                 'contentOptions' => ['class' => 'text-nowrap'],
                 'value' => static function (Review $model): string {
-                    if ($model->moderation_status !== Review::STATUS_PENDING) {
-                        return '—';
-                    }
+                        if ($model->moderation_status !== Review::STATUS_PENDING) {
+                            return '—';
+                        }
 
-                    return Html::beginForm(['approve', 'id' => $model->id], 'post', ['class' => 'd-inline'])
-                        . Html::submitButton('Схвалити', ['class' => 'btn btn-success btn-sm me-1'])
-                        . Html::endForm()
-                        . Html::button('Видалити', [
-                            'class' => 'btn btn-outline-danger btn-sm',
-                            'data' => [
-                                'bs-toggle' => 'modal',
-                                'bs-target' => '#delete-review-modal',
-                                'url' => Url::to(['delete', 'id' => $model->id]),
-                                'author' => $model->author_name,
-                            ],
-                        ]);
-                },
+                        return Html::beginForm(['approve', 'id' => $model->id], 'post', ['class' => 'd-inline'])
+                            . Html::submitButton('Схвалити', ['class' => 'btn btn-success btn-sm me-1'])
+                            . Html::endForm()
+                            . Html::button('Видалити', [
+                                'class' => 'btn btn-outline-danger btn-sm',
+                                'data' => [
+                                    'bs-toggle' => 'modal',
+                                    'bs-target' => '#delete-review-modal',
+                                    'url' => Url::to(['delete', 'id' => $model->id]),
+                                    'author' => $model->author_name,
+                                ],
+                            ]);
+                    },
             ],
         ],
     ]) ?>
@@ -105,7 +105,7 @@ JS);
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Скасувати</button>
                 <?= Html::beginForm('', 'post') ?>
-                    <?= Html::submitButton('Видалити', ['class' => 'btn btn-danger']) ?>
+                <?= Html::submitButton('Видалити', ['class' => 'btn btn-danger']) ?>
                 <?= Html::endForm() ?>
             </div>
         </div>

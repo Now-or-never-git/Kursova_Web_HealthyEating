@@ -17,6 +17,7 @@ use yii\web\NotFoundHttpException;
 use yii\web\UploadedFile;
 use yii\web\Response;
 use yii\web\ForbiddenHttpException;
+use Throwable;
 
 class AdminPostController extends Controller
 {

@@ -22,11 +22,27 @@ class Category extends ActiveRecord
     public function rules()
     {
         return [
-            [['name', 'slug'], 'required'],
+            [
+                ['name'],
+                'required',
+                'message' => 'Поле «{attribute}» є обов’язковим для заповнення.',
+            ],
+            [
+                ['slug'],
+                'required',
+                'whenClient' => 'function () { return false; }',
+                'message' => 'Не вдалося згенерувати URL-ідентифікатор (slug). Введіть його вручну латиницею.',
+            ],
             [['name', 'slug'], 'string', 'max' => 100],
             [['description'], 'string', 'max' => 255],
-            [['name'], 'unique'],
-            [['slug'], 'unique'],
+            [
+                ['slug'],
+                'match',
+                'pattern' => '/^[a-z0-9-]+$/',
+                'message' => 'URL-ідентифікатор (slug) може містити лише малі латинські літери, цифри та дефіс.',
+            ],
+            [['name'], 'unique', 'message' => 'Категорія з такою назвою вже існує.'],
+            [['slug'], 'unique', 'message' => 'Категорія з таким URL-ідентифікатором вже існує.'],
         ];
     }
 
@@ -46,6 +62,21 @@ class Category extends ActiveRecord
     }
     public function beforeValidate(): bool
     {
+        if (is_string($this->name)) {
+            $this->name = Post::normalizeTitle(Post::sanitizeTitle($this->name));
+        }
+
+        if (is_string($this->description)) {
+            $this->description = Post::normalizeTitle(Post::sanitizeTitle($this->description));
+            if ($this->description === '') {
+                $this->description = null;
+            }
+        }
+
+        if (is_string($this->slug)) {
+            $this->slug = trim($this->slug);
+        }
+
         if (trim((string) $this->slug) === '' && trim((string) $this->name) !== '') {
             $map = [
                 'а' => 'a',
@@ -86,7 +117,7 @@ class Category extends ActiveRecord
             ];
             $slug = strtr(mb_strtolower(trim((string) $this->name)), $map);
             $slug = preg_replace('/[^a-z0-9]+/', '-', $slug) ?? '';
-            $this->slug = trim($slug, '-');
+            $this->slug = trim(substr(trim($slug, '-'), 0, 100), '-');
         }
 
         return parent::beforeValidate();

@@ -17,8 +17,7 @@ use yii\bootstrap5\BootstrapPluginAsset;
 use yii\helpers\Html;
 
 $this->title = $model->title . ' — ' . Yii::$app->name;
-$paragraphs = $model->getContentParagraphs();
-$this->params['meta_description'] = mb_strimwidth($paragraphs[0] ?? '', 0, 160, '…', 'UTF-8');
+$this->params['meta_description'] = mb_strimwidth($model->getPlainText(), 0, 160, '…', 'UTF-8');
 
 $average = Review::averageForPost($model->id);
 $reviewCount = count($model->approvedReviews);
@@ -61,7 +60,7 @@ JS);
                 <span>
                     <?= $this->render('_stars', ['rating' => $average]) ?>
                     <strong><?= Html::encode(number_format($average, 1, ',', '')) ?></strong>
-                    <span class="he-card-date">(<?= $reviewCount ?> <?= $reviewWord ?>)</span>
+                    <span class="he-card-date">(<?= $reviewCount ?>     <?= $reviewWord ?>)</span>
                 </span>
             <?php endif ?>
             <time class="he-card-date" datetime="<?= Html::encode($model->published_at) ?>">
@@ -80,9 +79,7 @@ JS);
     <?php endif ?>
 
     <div class="he-article">
-        <?php foreach ($paragraphs as $paragraph): ?>
-            <p><?= nl2br(Html::encode($paragraph)) ?></p>
-        <?php endforeach ?>
+        <?= $model->renderContent() ?>
     </div>
 
     <?= $this->render('_share', ['model' => $model]) ?>
@@ -96,8 +93,8 @@ JS);
         ] as $key => [$label, $count, $active]): ?>
             <li class="nav-item" role="presentation">
                 <button type="button" class="nav-link<?= $active ? ' active' : '' ?>" id="<?= $key ?>-tab"
-                        data-bs-toggle="tab" data-bs-target="#<?= $key ?>-pane" role="tab"
-                        aria-controls="<?= $key ?>-pane" aria-selected="<?= $active ? 'true' : 'false' ?>">
+                    data-bs-toggle="tab" data-bs-target="#<?= $key ?>-pane" role="tab" aria-controls="<?= $key ?>-pane"
+                    aria-selected="<?= $active ? 'true' : 'false' ?>">
                     <?= $label ?> (<?= $count ?>)
                 </button>
             </li>
@@ -105,7 +102,8 @@ JS);
     </ul>
 
     <div class="tab-content">
-        <div class="tab-pane<?= $commentsActive ? '' : ' show active' ?>" id="reviews-pane" role="tabpanel" aria-labelledby="reviews-tab">
+        <div class="tab-pane<?= $commentsActive ? '' : ' show active' ?>" id="reviews-pane" role="tabpanel"
+            aria-labelledby="reviews-tab">
             <?= $this->render('comment', [
                 'post' => $model,
                 'model' => $reviewForm,
@@ -113,7 +111,8 @@ JS);
                 'average' => $average,
             ]) ?>
         </div>
-        <div class="tab-pane<?= $commentsActive ? ' show active' : '' ?>" id="comments-pane" role="tabpanel" aria-labelledby="comments-tab">
+        <div class="tab-pane<?= $commentsActive ? ' show active' : '' ?>" id="comments-pane" role="tabpanel"
+            aria-labelledby="comments-tab">
             <?= $this->render('_comments', ['post' => $model, 'comment' => $comment]) ?>
         </div>
     </div>

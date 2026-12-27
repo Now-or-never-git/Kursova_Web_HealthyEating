@@ -162,4 +162,30 @@ class Comment extends ActiveRecord
         return $this->hasMany(self::class, ['parent_id' => 'id'])
             ->orderBy(['created_at' => SORT_ASC]);
     }
+    /**
+     * Кількість коментарів
+     *
+     * @param int[] $postIds
+     * @return array<int, int>
+     */
+    public static function countsByPost(array $postIds): array
+    {
+        if ($postIds === []) {
+            return [];
+        }
+
+        $rows = self::find()
+            ->select(['post_id', 'comments_count' => 'COUNT(*)'])
+            ->where(['post_id' => $postIds])
+            ->groupBy('post_id')
+            ->asArray()
+            ->all();
+
+        $counts = [];
+        foreach ($rows as $row) {
+            $counts[(int) $row['post_id']] = (int) $row['comments_count'];
+        }
+
+        return $counts;
+    }
 }
