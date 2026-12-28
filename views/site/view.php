@@ -12,6 +12,7 @@ declare(strict_types=1);
  * @var app\models\Review|null $result
  */
 
+use app\components\DateHelper;
 use app\models\Review;
 use yii\bootstrap5\BootstrapPluginAsset;
 use yii\helpers\Html;
@@ -64,7 +65,7 @@ JS);
                 </span>
             <?php endif ?>
             <time class="he-card-date" datetime="<?= Html::encode($model->published_at) ?>">
-                <?= Html::encode(Yii::$app->formatter->asDate($model->published_at, 'long')) ?>
+                <?= Html::encode(DateHelper::long($model->published_at)) ?>
             </time>
             <?php if ($model->tags): ?>
                 <?= $this->render('_tags', ['tags' => $model->tags]) ?>

@@ -7,6 +7,7 @@ namespace app\controllers;
 use app\models\Category;
 use app\models\Post;
 use app\models\PostSearch;
+use app\models\ReviewJsonFile;
 use app\models\Tag;
 use Yii;
 use yii\filters\AccessControl;
@@ -153,7 +154,7 @@ class AdminPostController extends Controller
                         }
 
                         Yii::$app->session->setFlash('success', 'Статтю успішно оновлено.');
-                        return $this->redirect(['view', 'id' => $model->id]);
+                        return $this->redirect(['index']);
                     }
                 }
             } catch (Throwable $e) {
@@ -184,6 +185,9 @@ class AdminPostController extends Controller
 
         if ($model->delete() !== false) {
             $model->deleteImageFile($imagePath);
+            if (!(new ReviewJsonFile())->sync()) {
+                Yii::error('Не вдалося оновити JSON-файл відгуків', __METHOD__);
+            }
             Yii::$app->session->setFlash('success', 'Статтю видалено.');
         }
 

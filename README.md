@@ -1,32 +1,57 @@
 
 # Healthy Eating Advice
 
-A web application that provides advice and recommendations on healthy eating.
+A blog with advice and recommendations on healthy eating.
+
+## Features
+
+For readers (no registration needed):
+
+- list of published posts with pagination;
+- search by post title or tag name, filters by category and tag;
+- post page with share buttons;
+- reviews with a rating from 1 to 5;
+- comments with replies;
+- review statistics page.
+
+For authors (after sign-up or sign-in):
+
+- create, edit and delete their own posts, with image upload;
+- manage categories and tags;
+- moderate reviews and delete comments on their own posts;
+- check that `data/comments.json` matches the database and synchronize it.
 
 ## Project Information
 
 - Framework: Yii2 Basic
-- Backend: PHP
-- Database: MySQL
+- Backend: PHP 8.2 or newer
+- Database: MySQL or MariaDB
 - Version control: Git / GitHub
 
 ## Installation
 
+Requirements: PHP 8.2+ (with `pdo_mysql`, `mbstring` and `fileinfo`), Composer and MySQL or MariaDB (for example, from XAMPP).
+
 1. Clone the repository.
+
 2. Install dependencies:
 
-   composer install
+       composer install
 
-3. Copy the database configuration:
+3. Copy `config/db.example.php` to `config/db.php` and set your database credentials.
 
-   Copy config/db.example.php to config/db.php
+4. Create the database in one of two ways.
 
-4. Configure your local database credentials
-   in config/db.php.
+   **Option A: SQL dump.** Import `db/healthy_blog.sql` (for example, in phpMyAdmin). It creates the `healthy_blog` database with demo data.
+   Warning: importing it again deletes all existing data in this database.
+
+   **Option B: migrations.** Create an empty `healthy_blog` database with the `utf8mb4` character set, then run:
+
+       php yii migrate
 
 5. Start the development server:
 
-   php -S localhost:8080 -t web web/index.php
+       php -S localhost:8080 -t web
 
 6. Open http://localhost:8080
 

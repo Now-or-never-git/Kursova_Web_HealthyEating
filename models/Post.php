@@ -315,11 +315,16 @@ class Post extends ActiveRecord
             ->published()
             ->orderBy(['created_at' => SORT_DESC]);
     }
+    /**
+     * Прибирає всі HTML-теги та повертає звичайний текст (без &amp;, &lt;, &gt;).
+     */
     public static function sanitizeTitle($value): string
     {
-        return HtmlPurifier::process((string) $value, [
+        $clean = HtmlPurifier::process((string) $value, [
             'HTML.Allowed' => '',
         ]);
+
+        return html_entity_decode($clean, ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
     /**
      * Текст статті як масив абзаців у вигляді простого тексту
@@ -328,9 +333,15 @@ class Post extends ActiveRecord
      */
     public static function sanitizeContent($value): string
     {
-        return HtmlPurifier::process((string) $value, [
+        $clean = HtmlPurifier::process((string) $value, [
             'HTML.Allowed' => self::ALLOWED_HTML,
         ]);
+
+        return preg_replace_callback(
+            '~&amp;|&gt;|&lt;(?![a-z/!?])~i',
+            static fn(array $m): string => htmlspecialchars_decode($m[0]),
+            $clean,
+        ) ?? $clean;
     }
 
     /**
@@ -358,6 +369,7 @@ class Post extends ActiveRecord
     {
         $spaced = preg_replace('~</?(?:p|br|li|ul|ol)\b[^>]*>~i', ' ', (string) $this->content)
             ?? (string) $this->content;
+        $spaced = preg_replace('~<(?![a-z/!?])~i', '&lt;', $spaced) ?? $spaced;
         $decoded = html_entity_decode(strip_tags($spaced), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
         return trim(preg_replace('/\s+/u', ' ', $decoded) ?? '');

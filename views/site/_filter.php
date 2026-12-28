@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Панель пошуку й фільтрації над списком статей: назва + категорії та мітки
+ * Панель пошуку й фільтрації над списком статей: пошук за назвою або міткою + категорії та мітки
  * у випадних списках із чекбоксами. Відправляє GET-форму на головну сторінку, яка сама застосовує фільтри.
  *
  * @var yii\web\View $this
@@ -61,7 +61,7 @@ $multiSelect = static function (string $name, string $label, string $emptyLabel,
 ?>
 <?= Html::beginForm(['/site/index'], 'get', ['class' => 'he-filter', 'role' => 'search']) ?>
     <div class="he-filter-field he-filter-field--wide">
-        <?= Html::label('Пошук за назвою', 'filter-q', ['class' => 'form-label']) ?>
+        <?= Html::label('Пошук за назвою або міткою','filter-q', ['class' => 'form-label']) ?>
         <?= Html::textInput('q', $q, [
             'id' => 'filter-q',
             'class' => 'form-control',

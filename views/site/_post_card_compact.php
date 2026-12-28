@@ -10,6 +10,7 @@ declare(strict_types=1);
  * @var array|string|null $url Посилання на повну статтю (необов'язково)
  */
 
+use app\components\DateHelper;
 use yii\helpers\Html;
 
 $url ??= null;
@@ -26,7 +27,7 @@ $title = Html::encode($model->title);
     <div>
         <h3 class="he-compact-title"><?= $url !== null ? Html::a($title, $url, ['class' => 'stretched-link']) : $title ?></h3>
         <time class="he-card-date" datetime="<?= Html::encode($model->published_at) ?>">
-            <?= Yii::$app->formatter->asDate($model->published_at, 'medium') ?>
+            <?= DateHelper::long($model->published_at) ?>
         </time>
     </div>
 </article>

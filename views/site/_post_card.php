@@ -12,6 +12,7 @@ declare(strict_types=1);
  * @var int|null $commentCount
  */
 
+use app\components\DateHelper;
 use yii\helpers\Html;
 use yii\helpers\StringHelper;
 
@@ -50,7 +51,7 @@ $title = Html::encode($model->title);
     </div>
     <div class="he-card-body">
         <time class="he-card-date" datetime="<?= Html::encode($model->published_at) ?>">
-            <?= Yii::$app->formatter->asDate($model->published_at, 'long') ?>
+            <?= DateHelper::long($model->published_at) ?>
         </time>
         <h3 class="he-card-title"><?= $url !== null ? Html::a($title, $url, ['class' => 'stretched-link']) : $title ?>
         </h3>

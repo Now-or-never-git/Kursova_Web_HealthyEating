@@ -29,7 +29,7 @@ class AdminReviewController extends Controller
                 'class' => AccessControl::class,
                 'rules' => [
                     [
-                        'actions' => ['index'],
+                        'actions' => ['index', 'sync'],
                         'allow' => true,
                         'roles' => ['@'],
                     ],
@@ -47,6 +47,7 @@ class AdminReviewController extends Controller
                 'actions' => [
                     'approve' => ['POST'],
                     'delete' => ['POST'],
+                    'sync' => ['POST'],
                 ],
             ],
         ];
@@ -72,7 +73,19 @@ class AdminReviewController extends Controller
                 'pagination' => ['pageSize' => 20],
             ]),
             'pendingCount' => $pendingCount,
+            'jsonStatus' => (new ReviewJsonFile())->compare(),
         ]);
+    }
+
+    public function actionSync(): Response
+    {
+        if ((new ReviewJsonFile())->sync()) {
+            Yii::$app->session->setFlash('success', 'JSON-файл синхронізовано з базою даних.');
+        } else {
+            Yii::$app->session->setFlash('error', 'Не вдалося оновити JSON-файл відгуків.');
+        }
+
+        return $this->redirect(['index']);
     }
 
     public function actionApprove(int $id): Response

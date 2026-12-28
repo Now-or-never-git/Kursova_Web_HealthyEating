@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use Yii;
+use app\components\SearchHelper;
 use app\models\Category;
 use app\models\Comment;
 use app\models\CommentForm;
@@ -84,7 +85,7 @@ class SiteController extends Controller
 
     /**
      * Головна сторінка: стрічка останніх опублікованих статей.
-     * Підтримує пошук і фільтри з адреси: q (частина назви), category[] і tag[] (slug-и).
+     * Підтримує пошук і фільтри з адреси: q (частина назви або мітки), category[] і tag[] (slug-и).
      * Усередині групи діє «або»: стаття підходить, якщо має хоча б одну з обраних
      * категорій / міток. Невідомий slug просто дає порожній результат.
      */
@@ -96,7 +97,16 @@ class SiteController extends Controller
 
         $query = $this->findPublishedPosts();
         if ($q !== '') {
-            $query->andWhere(['like', 'title', $q]);
+            $search = ['or', SearchHelper::like('title', $q)];
+            $tagName = ltrim($q, '#');
+            if ($tagName !== '') {
+                $search[] = [
+                    'id' => PostTag::find()->select('post_id')->where([
+                        'tag_id' => Tag::find()->select('id')->where(SearchHelper::like('name', $tagName)),
+                    ]),
+                ];
+            }
+            $query->andWhere($search);
         }
         if ($categories !== []) {
             $query->andWhere(['category_id' => Category::find()->select('id')->where(['slug' => $categories])]);

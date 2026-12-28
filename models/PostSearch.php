@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace app\models;
 
+use app\components\SearchHelper;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
 
@@ -54,7 +55,7 @@ class PostSearch extends Model
             'category_id' => $this->category_id,
             'published_at' => $this->published_at,
         ]);
-        $query->andFilterWhere(['like', 'title', $this->title]);
+        $query->andFilterWhere(SearchHelper::like('title', (string) $this->title));
 
         return $dataProvider;
     }

@@ -6,6 +6,7 @@ declare(strict_types=1);
  * @var yii\web\View $this
  * @var yii\data\ActiveDataProvider $dataProvider
  * @var int $pendingCount
+ * @var array{db: int, file: int, match: bool} $jsonStatus
  */
 
 use app\models\Review;
@@ -34,6 +35,19 @@ JS);
         <span class="badge <?= $pendingCount > 0 ? 'text-bg-warning' : 'text-bg-secondary' ?>">
             Чекають перевірки: <?= $pendingCount ?>
         </span>
+    </div>
+
+    <div class="alert <?= $jsonStatus['match'] ? 'alert-success' : 'alert-warning' ?> d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span>
+            Усі відгуки сайту: у базі даних — <strong><?= $jsonStatus['db'] ?></strong>,
+            у файлі comments.json — <strong><?= $jsonStatus['file'] ?></strong>.
+            <?= $jsonStatus['match'] ? 'ID збігаються.' : 'ID не збігаються.' ?>
+        </span>
+        <?php if (!$jsonStatus['match']): ?>
+            <?= Html::beginForm(['sync'], 'post') ?>
+            <?= Html::submitButton('Синхронізувати', ['class' => 'btn btn-warning btn-sm']) ?>
+            <?= Html::endForm() ?>
+        <?php endif ?>
     </div>
 
     <?= GridView::widget([
