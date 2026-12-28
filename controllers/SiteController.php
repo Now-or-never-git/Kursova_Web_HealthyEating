@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use Yii;
+use app\components\SearchHelper;
 use app\models\Category;
 use app\models\Comment;
 use app\models\CommentForm;
@@ -96,12 +97,12 @@ class SiteController extends Controller
 
         $query = $this->findPublishedPosts();
         if ($q !== '') {
-            $search = ['or', ['like', 'title', $q]];
+            $search = ['or', SearchHelper::like('title', $q)];
             $tagName = ltrim($q, '#');
             if ($tagName !== '') {
                 $search[] = [
                     'id' => PostTag::find()->select('post_id')->where([
-                        'tag_id' => Tag::find()->select('id')->where(['like', 'name', $tagName]),
+                        'tag_id' => Tag::find()->select('id')->where(SearchHelper::like('name', $tagName)),
                     ]),
                 ];
             }
