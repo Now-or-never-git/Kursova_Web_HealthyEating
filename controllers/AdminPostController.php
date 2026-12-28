@@ -154,7 +154,7 @@ class AdminPostController extends Controller
                         }
 
                         Yii::$app->session->setFlash('success', 'Статтю успішно оновлено.');
-                        return $this->redirect(['view', 'id' => $model->id]);
+                        return $this->redirect(['index']);
                     }
                 }
             } catch (Throwable $e) {
