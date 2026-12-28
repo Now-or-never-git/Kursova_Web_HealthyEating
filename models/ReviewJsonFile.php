@@ -39,6 +39,26 @@ class ReviewJsonFile
     }
 
     /**
+     * Порівнює файл із таблицею reviews: кількість записів і набір їхніх ID.
+     *
+     * @return array{db: int, file: int, match: bool}
+     */
+    public function compare(): array
+    {
+        $records = $this->read();
+        $fileIds = array_map('intval', array_column($records, 'id'));
+        $dbIds = array_map('intval', Review::find()->select('id')->column());
+        sort($fileIds);
+        sort($dbIds);
+
+        return [
+            'db' => count($dbIds),
+            'file' => count($records),
+            'match' => count($records) === count($dbIds) && $fileIds === $dbIds,
+        ];
+    }
+
+    /**
      * Переписує файл усіма відгуками з бази. Повертає false, якщо записати не вдалося.
      */
     public function sync(): bool
