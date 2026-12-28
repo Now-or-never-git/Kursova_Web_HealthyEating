@@ -41,4 +41,5 @@ $commentCounts = Comment::countsByPost($postIds);
     'linkContainerOptions' => ['class' => 'page-item'],
     'linkOptions' => ['class' => 'page-link'],
     'disabledListItemSubTagOptions' => ['class' => 'page-link'],
+    'hideOnSinglePage' => $posts === [],
 ]) ?>
