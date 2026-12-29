@@ -42,3 +42,9 @@ $this->registerLinkTag(
         'href' => Yii::getAlias('@web/favicon.ico'),
     ],
 );
+$this->registerLinkTag(['rel' => 'preconnect', 'href' => 'https://fonts.googleapis.com']);
+$this->registerLinkTag(['rel' => 'preconnect', 'href' => 'https://fonts.gstatic.com', 'crossorigin' => '']);
+$this->registerCssFile(
+    'https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap&subset=cyrillic',
+    ['rel' => 'stylesheet'],
+);

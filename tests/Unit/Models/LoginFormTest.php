@@ -5,59 +5,69 @@ declare(strict_types=1);
 namespace app\tests\Unit\Models;
 
 use app\models\LoginForm;
+use app\tests\Fixtures\UserFixture;
+use Codeception\Test\Unit;
 use Yii;
 use yii\base\Security;
 
-final class LoginFormTest extends \Codeception\Test\Unit
+final class LoginFormTest extends Unit
 {
-    private $_model;
+    public function _fixtures(): array
+    {
+        return [
+            'users' => UserFixture::class,
+        ];
+    }
 
-    protected function _after()
+    protected function _after(): void
     {
         Yii::$app->user->logout();
     }
 
-    public function testLoginNoUser()
+    public function testEmptyCredentialsFailValidation(): void
     {
-        $this->_model = new LoginForm(
-            new Security(),
-            [
-                'username' => 'not_existing_username',
-                'password' => 'not_existing_password',
-            ],
-        );
+        $model = new LoginForm(new Security());
 
-        verify($this->_model->login())->false();
+        verify($model->login())->false();
+        verify($model->errors)->arrayHasKey('username');
+        verify($model->errors)->arrayHasKey('password');
         verify(Yii::$app->user->isGuest)->true();
     }
 
-    public function testLoginWrongPassword()
+    public function testLoginNonExistingUser(): void
     {
-        $this->_model = new LoginForm(
-            new Security(),
-            [
-                'username' => 'demo',
-                'password' => 'wrong_password',
-            ],
-        );
+        $model = new LoginForm(new Security(), [
+            'username' => 'no_such_author',
+            'password' => 'Password123!',
+        ]);
 
-        verify($this->_model->login())->false();
+        verify($model->login())->false();
+        verify($model->getFirstError('password'))->equals('Неправильний логін або пароль.');
         verify(Yii::$app->user->isGuest)->true();
-        verify($this->_model->errors)->arrayHasKey('password');
     }
 
-    public function testLoginCorrect()
+    public function testLoginWrongPassword(): void
     {
-        $this->_model = new LoginForm(
-            new Security(),
-            [
-                'username' => 'demo',
-                'password' => 'demo',
-            ],
-        );
+        $model = new LoginForm(new Security(), [
+            'username' => 'author1',
+            'password' => 'wrong_password',
+        ]);
 
-        verify($this->_model->login())->true();
+        verify($model->login())->false();
+        verify($model->getFirstError('password'))->equals('Неправильний логін або пароль.');
+        verify(Yii::$app->user->isGuest)->true();
+    }
+
+    public function testLoginCorrectCredentials(): void
+    {
+        $model = new LoginForm(new Security(), [
+            'username' => '  author1  ',
+            'password' => 'Password123!',
+        ]);
+
+        verify($model->login())->true();
+        verify($model->errors)->arrayHasNotKey('password');
         verify(Yii::$app->user->isGuest)->false();
-        verify($this->_model->errors)->arrayHasNotKey('password');
+        verify(Yii::$app->user->id)->equals(1);
     }
 }

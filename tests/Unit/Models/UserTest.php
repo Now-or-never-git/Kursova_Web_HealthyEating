@@ -5,47 +5,61 @@ declare(strict_types=1);
 namespace app\tests\Unit\Models;
 
 use app\models\User;
+use app\tests\Fixtures\UserFixture;
+use Codeception\Test\Unit;
 
-final class UserTest extends \Codeception\Test\Unit
+final class UserTest extends Unit
 {
-    public function testFindUserById()
+    public function _fixtures(): array
     {
-        /** @var User $user */
-        $user = User::findIdentity(100);
+        return [
+            'users' => UserFixture::class,
+        ];
+    }
+
+    public function testFindIdentity(): void
+    {
+        $user = User::findIdentity(1);
 
         verify($user)->notEmpty();
-        verify($user->username)->equals('admin');
+        verify($user->username)->equals('author1');
+        verify($user->getId())->equals(1);
         verify(User::findIdentity(999))->empty();
     }
 
-    public function testFindUserByAccessToken()
+    public function testFindByUsername(): void
     {
-        /** @var User $user */
-        $user = User::findIdentityByAccessToken('100-token');
+        $user = User::findByUsername('author1');
 
         verify($user)->notEmpty();
-        verify($user->username)->equals('admin');
-        verify(User::findIdentityByAccessToken('non-existing'))->empty();
+        verify($user->email)->equals('author1@example.com');
+        verify(User::findByUsername('non_existing_user'))->empty();
     }
 
-    public function testFindUserByUsername()
+    public function testFindIdentityByAccessTokenReturnsNull(): void
     {
-        /** @var User $user */
-        $user = User::findByUsername('admin');
-
-        verify($user)->notEmpty();
-        verify(User::findByUsername('not-admin'))->empty();
+        verify(User::findIdentityByAccessToken('any-token'))->empty();
     }
 
-    /**
-     * @depends testFindUserByUsername
-     */
-    public function testValidateUser()
+    public function testValidateAuthKeyAndPassword(): void
     {
-        /** @var User $user */
-        $user = User::findByUsername('admin');
+        $user = User::findByUsername('author1');
 
-        verify($user->validateAuthKey('test100key'))->notEmpty();
-        verify($user->validateAuthKey('test102key'))->empty();
+        verify($user->validateAuthKey('test-auth-key-author-1-000000000'))->true();
+        verify($user->validateAuthKey('wrong-key'))->false();
+
+        verify($user->validatePassword('Password123!'))->true();
+        verify($user->validatePassword('WrongPassword!'))->false();
+    }
+
+    public function testSetPasswordAndGenerateAuthKey(): void
+    {
+        $user = new User();
+        $user->setPassword('MySecretPass99');
+        $user->generateAuthKey();
+
+        verify($user->password_hash)->notEquals('MySecretPass99');
+        verify($user->validatePassword('MySecretPass99'))->true();
+        verify(strlen($user->auth_key))->equals(32);
     }
 }

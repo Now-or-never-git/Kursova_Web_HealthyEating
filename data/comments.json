@@ -1,0 +1,56 @@
+[
+    {
+        "id": 1,
+        "post_id": 1,
+        "author_name": "Ірина",
+        "rating": 5,
+        "content": "Чудова та зрозуміла стаття, усе розкладено по поличках без зайвої води.",
+        "moderation_status": "preliminary_check_passed",
+        "created_at": "2026-12-11 15:00:00"
+    },
+    {
+        "id": 2,
+        "post_id": 1,
+        "author_name": "Дмитро",
+        "rating": 4,
+        "content": "Хороший базовий гайд для новачків, хотілося б ще прикладів порцій.",
+        "moderation_status": "preliminary_check_passed",
+        "created_at": "2026-12-12 09:40:00"
+    },
+    {
+        "id": 3,
+        "post_id": 2,
+        "author_name": "Софія",
+        "rating": 5,
+        "content": "Дякую за пораду про подрібнення насіння льону, раніше не знала цього нюансу.",
+        "moderation_status": "preliminary_check_passed",
+        "created_at": "2026-12-12 18:10:00"
+    },
+    {
+        "id": 4,
+        "post_id": 3,
+        "author_name": "Артем",
+        "rating": 3,
+        "content": "Корисне нагадування взимку, але хотілося б більше інформації про мінеральну воду.",
+        "moderation_status": "preliminary_check_passed",
+        "created_at": "2026-12-13 19:25:00"
+    },
+    {
+        "id": 5,
+        "post_id": 4,
+        "author_name": "Катерина",
+        "rating": 5,
+        "content": "Хумус із овочами та яблуко з арахісовою пастою — мої улюблені перекуси!",
+        "moderation_status": "preliminary_check_passed",
+        "created_at": "2026-12-14 20:15:00"
+    },
+    {
+        "id": 6,
+        "post_id": 4,
+        "author_name": "ТестМодерації",
+        "rating": 2,
+        "content": "Спробуйте нашу чудодійна дієта за два дні без зусиль!",
+        "moderation_status": "pending_review",
+        "created_at": "2026-12-15 11:00:00"
+    }
+]

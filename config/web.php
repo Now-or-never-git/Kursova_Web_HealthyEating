@@ -5,6 +5,8 @@ $db = require __DIR__ . '/db.php';
 
 $config = [
     'id' => 'basic',
+    'name' => 'Здорове харчування',
+    'language' => 'uk-UA',
     'basePath' => dirname(__DIR__),
     'bootstrap' => ['log'],
     'container' => [
@@ -19,7 +21,7 @@ $config = [
     ],
     'aliases' => [
         '@bower' => '@vendor/bower-asset',
-        '@npm'   => '@vendor/npm-asset',
+        '@npm' => '@vendor/npm-asset',
     ],
     'components' => [
         'request' => [
@@ -51,7 +53,24 @@ $config = [
             'enablePrettyUrl' => true,
             'showScriptName' => false,
             'enableStrictParsing' => false,
-            'rules' => [],
+            'rules' => [
+                '' => 'site/index',
+                'category/<slug:[\w-]+>' => 'site/category',
+                'post/<id:\d+>' => 'site/view',
+                'statistics' => 'site/statistics',
+                'admin' => 'admin-post/index',
+                'admin/posts' => 'admin-post/index',
+                'admin/posts/<action:[\w-]+>/<id:\d+>' => 'admin-post/<action>',
+                'admin/posts/<action:[\w-]+>' => 'admin-post/<action>',
+                'admin/categories' => 'admin-category/index',
+                'admin/categories/<action:[\w-]+>/<id:\d+>' => 'admin-category/<action>',
+                'admin/categories/<action:[\w-]+>' => 'admin-category/<action>',
+                'admin/tags' => 'admin-tag/index',
+                'admin/tags/<action:[\w-]+>/<id:\d+>' => 'admin-tag/<action>',
+                'admin/tags/<action:[\w-]+>' => 'admin-tag/<action>',
+                'admin/reviews' => 'admin-review/index',
+                'admin/reviews/<action:[\w-]+>/<id:\d+>' => 'admin-review/<action>',
+            ],
         ],
         /*
         'urlManager' => [
