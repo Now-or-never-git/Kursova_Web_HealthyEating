@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\tests\Unit\Models;
 
 use app\models\CommentForm;
+use app\models\Review;
 use Codeception\Test\Unit;
 
 final class CommentFormTest extends Unit
@@ -61,5 +62,36 @@ final class CommentFormTest extends Unit
 
         verify($form->validate())->false();
         verify($form->getFirstError('text'))->equals('Відгук має містити щонайменше 10 символів.');
+    }
+
+    public function testModerationPassesCleanReview(): void
+    {
+        $form = new CommentForm([
+            'name' => 'Олена',
+            'text' => 'Дуже корисна стаття, дякую!',
+        ]);
+
+        verify($form->getModerationStatus())->equals(Review::STATUS_PASSED);
+    }
+
+    public function testModerationIgnoresLetterCase(): void
+    {
+        $upperCase = new CommentForm([
+            'name' => 'Олена',
+            'text' => 'Найкраще КАЗИНО тільки тут',
+        ]);
+        verify($upperCase->getModerationStatus())->equals(Review::STATUS_PENDING);
+
+        $mixedCase = new CommentForm([
+            'name' => 'Олена',
+            'text' => 'ЧуДоДіЙнИй засіб для всіх',
+        ]);
+        verify($mixedCase->getModerationStatus())->equals(Review::STATUS_PENDING);
+
+        $inName = new CommentForm([
+            'name' => 'ДУРЕНЬ',
+            'text' => 'Дуже корисна стаття, дякую!',
+        ]);
+        verify($inName->getModerationStatus())->equals(Review::STATUS_PENDING);
     }
 }
