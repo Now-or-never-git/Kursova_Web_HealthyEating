@@ -55,6 +55,30 @@ Requirements: PHP 8.2+ (with `pdo_mysql`, `mbstring` and `fileinfo`), Composer a
 
 6. Open http://localhost:8080
 
+## Testing
+
+The project uses Codeception. Tests run against a separate `healthy_blog_test` database, so the main database is not affected. Login and password are taken from `config/db.php`.
+
+### First-time setup
+
+1. Create an empty `healthy_blog_test` database with the `utf8mb4_unicode_ci` collation (for example, in phpMyAdmin).
+
+2. Apply migrations to the test database:
+
+       php tests/Support/bin/yii migrate --interactive=0
+
+   Run this command again whenever new migrations are added.
+
+3. Generate the Codeception support classes:
+
+       php vendor/bin/codecept build
+
+### Running tests
+
+Make sure MySQL is running, then run all unit and functional tests:
+
+    php vendor/bin/codecept run -s Acceptance
+
 ## Git Workflow
 
 The project uses the following branches:
